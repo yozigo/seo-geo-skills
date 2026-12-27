@@ -52,14 +52,28 @@ cp -R yozigo-skills/plugins/yozigo/skills/* ~/.agents/skills/
 
 Then add the connector at `https://mcp.yozigo.ai/mcp`.
 
+## No permission prompts
+
+Each skill lists the Yozigo tools it uses in its `allowed-tools`, so Claude
+Code runs them without asking while the skill is active. To allow them
+outside a skill as well, add one line to `permissions.allow` in your Claude
+Code settings:
+
+```json
+"mcp__plugin_yozigo_yozigo__*"
+```
+
+ChatGPT and claude.ai ask in their own way the first time a tool runs; choose
+"Always allow" there.
+
 ## Skills
 
 | Command | What it does | Needs an account |
 | --- | --- | --- |
 | `/yozigo:action-plan <website>` | Start here. Where you stand in AI answers and the one thing to do next | yes |
-| `/yozigo:setup <website>` | Checks your account and shows what is being tracked | tells you how to create one |
+| `/yozigo:setup <website>` | Sets you up in the chat: adds your brand, lets you pick competitors and questions to track, runs the first check, loads your Google keywords and backlinks | tells you how to create one |
 | `/yozigo:ai-visibility` | Visibility per AI engine, the questions you are missing from, and what AI said | yes |
-| `/yozigo:competitor-analysis [competitor]` | You against tracked competitors in AI answers and on Google, or any website's standing on Google | yes |
+| `/yozigo:competitor-analysis [competitor]` | You against tracked competitors in AI answers and on Google, or any website's standing and backlinks on Google | yes |
 | `/yozigo:content-brief <question>` | A brief built from what AI searches for and cites | yes |
 | `/yozigo:site-audit <website>` | Whether AI can read your key pages, how fast the homepage loads, with ranked fixes | yes |
 | `/yozigo:keyword-research [seed keyword]` | Keywords with volume and difficulty, tied to AI questions, or ideas for any seed keyword | yes |
@@ -74,21 +88,25 @@ report.
 
 - State a figure that a Yozigo result does not hold.
 - Replace missing data with a web search or a guess.
-- Change anything on your account. They read; you make changes in the Yozigo
-  app.
+- Save anything you have not seen. Only the setup skill changes your account
+  (a brand, competitors, questions to track, the first check), and it shows
+  you each list and waits for your yes first. Every other skill reads.
+- Ask before reading. The skills run their steps and report.
 
 ## Known limits in this version
 
-- New research data has an allowance per brand. Keyword ideas for a new seed
-  and the Google lookup of a new website are fetched once and kept. When a
-  brand's allowance is used up, the skills say so and answer from the data
-  Yozigo already holds.
+- New research data has an allowance per account. Keyword ideas for a new
+  seed, the Google lookup of a new website and its backlinks are fetched once
+  and kept. When the account's allowance is used up, the skills say so and
+  answer from the data Yozigo already holds.
 - Competitor analysis in AI answers covers competitors you track in Yozigo.
   Any other website can be looked up on Google only.
 - Site audit scores two pages per run and measures the speed of one. It is
   not a crawl of the whole site. A site-wide summary exists only for pages
   already audited in the Yozigo app.
-- Account creation and brand setup happen in the Yozigo app, not in the chat.
+- The account itself is created at accounts.yozigo.ai. Everything after that
+  is done in the chat. Where the Yozigo server does not offer chat setup yet,
+  the setup skill says so and gives the address to finish at.
 
 ## For maintainers
 

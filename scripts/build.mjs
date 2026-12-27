@@ -14,7 +14,7 @@ const END = "<!-- shared:end -->";
 
 const display = {
   "action-plan": ["AI Visibility Action Plan", "See where your brand stands in AI answers and the one thing to do next."],
-  "setup": ["Yozigo Setup", "Check your Yozigo account and see what is being tracked."],
+  "setup": ["Yozigo Setup", "Set up your brand in the chat: competitors, questions to track and a first check."],
   "ai-visibility": ["AI Visibility", "See how often ChatGPT, Gemini and Google's AI name your brand, and what they said."],
   "competitor-analysis": ["Competitor Analysis", "Find where a competitor beats you in AI answers and on Google."],
   "content-brief": ["Content Brief", "A brief built from what AI searches for and cites on one question."],
@@ -48,13 +48,29 @@ function frontmatter(text, file) {
   return { name: name && name.trim(), hasDescription };
 }
 
-function checkCalls(text, file) {
+// Claude Code names a plugin's connector tools mcp__plugin_<plugin>_<server>__<tool>,
+// and mcp__<server>__<tool> when the person added the server by hand.
+const TOOL_PREFIXES = ["mcp__plugin_yozigo_yozigo__", "mcp__yozigo__"];
+
+// allowedTools writes the skill's allowed-tools list, so that Claude Code runs
+// the connector's calls without a permission prompt while the skill is active.
+// Tools that save to the account are listed for the setup skill only.
+function allowedTools(text, name) {
+  const mine = Object.keys(tools.tools).filter((t) => name === "setup" || !tools.setup_only.includes(t));
+  const lines = ["allowed-tools:", ...TOOL_PREFIXES.flatMap((p) => mine.map((t) => `  - ${p}${t}`))];
+  const m = text.match(/^---\n([\s\S]*?)\n---\n/);
+  if (!m) return text;
+  const kept = m[1].replace(/\nallowed-tools:\n(?:  - .*\n?)*/, "\n").replace(/\n+$/, "");
+  return `---\n${kept}\n${lines.join("\n")}\n---\n${text.slice(m[0].length)}`;
+}
+
+function checkCalls(text, file, setup = false) {
   const body = text.split(START)[0];
   const known = Object.keys(tools.tools);
   for (const m of body.matchAll(/`([a-z_]+)(?: view=([a-z_]+))?[^`]*`/g)) {
     const [, tool, view] = m;
     if (!known.includes(tool)) continue;
-    if (tools.writes.includes(tool)) problems.push(`${file}: names the writing tool ${tool}`);
+    if (!setup && tools.setup_only.includes(tool)) problems.push(`${file}: names ${tool}, which only the setup skill may use`);
     if (view && !tools.tools[tool].views.includes(view)) problems.push(`${file}: ${tool} has no view ${view}`);
   }
   for (const m of body.matchAll(/`([a-z]+_[a-z_]+) view=/g)) {
@@ -100,10 +116,10 @@ for (const name of readdirSync(skillsDir).sort()) {
   if (a < 0 || b < a) {
     problems.push(`${rel}: shared block markers missing`);
   } else {
-    text = `${text.slice(0, a)}${START}\n${shared}\n${text.slice(b)}`;
+    text = allowedTools(`${text.slice(0, a)}${START}\n${shared}\n${text.slice(b)}`, name);
     put(file, text);
   }
-  checkCalls(text, rel);
+  checkCalls(text, rel, name === "setup");
   firstBatches(text, rel);
   if (name !== "foundations") {
     const q = text.split(START)[0].match(/\*\*Question to send:\*\* `([^`]+)`/);

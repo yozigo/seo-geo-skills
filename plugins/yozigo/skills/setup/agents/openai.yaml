@@ -1,6 +1,6 @@
 interface:
   display_name: "Yozigo Setup"
-  short_description: "Check your Yozigo account and see what is being tracked."
+  short_description: "Set up your brand in the chat: competitors, questions to track and a first check."
   brand_color: "#1B73E8"
 
 dependencies:

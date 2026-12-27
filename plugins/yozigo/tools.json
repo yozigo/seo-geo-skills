@@ -1,95 +1,244 @@
 {
-  "source": "Tool definitions served by https://mcp.yozigo.ai/mcp, read on 2026-12-27, plus the views keyword_ideas, site_lookup, audit site and audit speed from the backend branch feature/mcp-research-tools",
-  "reads_one_item": ["get_prompt", "get_source", "get_competitor", "get_opportunity", "get_content_brief", "audit", "generate_fix"],
-  "writes": ["track_prompts"],
+  "source": "Tool definitions served by https://mcp.yozigo.ai/mcp, read on 2026-12-27, plus the research tool from the backend branch feature/mcp-research-tools and the chat setup tools from the backend branch feature/super-one-onboarding-mcp",
+  "reads_one_item": [
+    "get_prompt",
+    "get_source",
+    "get_competitor",
+    "get_opportunity",
+    "get_content_brief",
+    "audit",
+    "generate_fix",
+    "research"
+  ],
+  "writes": [
+    "track_prompts",
+    "create_brand",
+    "save_competitors",
+    "first_scan"
+  ],
   "tools": {
     "list_my_brands": {
       "about": "The organisations and brands the person can read, with plan and role. The account check.",
-      "views": ["brands", "portfolio"]
+      "views": [
+        "brands",
+        "portfolio"
+      ]
     },
     "get_brand_context": {
       "about": "What the brand is and what its account covers.",
-      "views": ["profile", "writer", "plan", "freshness", "coverage"]
+      "views": [
+        "profile",
+        "writer",
+        "plan",
+        "freshness",
+        "coverage"
+      ]
     },
     "get_visibility": {
       "about": "How often AI engines name the brand.",
-      "views": ["overview", "engines", "position", "regions", "trend", "shopping"]
+      "views": [
+        "overview",
+        "engines",
+        "position",
+        "regions",
+        "trend",
+        "shopping"
+      ]
     },
     "get_prompts": {
       "about": "The tracked questions and how the brand does on each.",
-      "views": ["performance", "list", "by_topic", "movers", "improve", "content_targets", "answers"]
+      "views": [
+        "performance",
+        "list",
+        "by_topic",
+        "movers",
+        "improve",
+        "content_targets",
+        "answers"
+      ]
     },
     "get_prompt": {
       "about": "One question in depth: what each engine answered, cited and searched for.",
-      "views": ["detail", "answers", "trend", "fanout"]
+      "views": [
+        "detail",
+        "answers",
+        "trend",
+        "fanout"
+      ]
     },
     "get_competitors": {
       "about": "The brand against its tracked competitors in AI answers.",
-      "views": ["landscape", "matrix", "by_engine", "suggested"]
+      "views": [
+        "landscape",
+        "matrix",
+        "by_engine",
+        "suggested"
+      ]
     },
     "get_competitor": {
       "about": "One rival against the brand: the prompts it wins and the sites behind them.",
-      "views": ["profile", "gap"]
+      "views": [
+        "profile",
+        "gap"
+      ]
     },
     "get_sources": {
       "about": "The websites and pages AI engines cite for the brand's questions.",
-      "views": ["domains", "pages", "my_pages", "movers", "by_type", "by_engine", "by_country", "placements", "my_placements"]
+      "views": [
+        "domains",
+        "pages",
+        "my_pages",
+        "movers",
+        "by_type",
+        "by_engine",
+        "by_country",
+        "placements",
+        "my_placements"
+      ]
     },
     "get_source": {
       "about": "One cited website or page: which questions and engines cite it.",
-      "views": ["detail", "trend"]
+      "views": [
+        "detail",
+        "trend"
+      ]
     },
     "get_perception": {
       "about": "What AI engines say about the brand, and the tone.",
-      "views": ["claims", "sentiment"]
+      "views": [
+        "claims",
+        "sentiment"
+      ]
     },
     "get_opportunities": {
       "about": "Yozigo's ranked actions and growth levers.",
-      "views": ["list", "growth_plan"]
+      "views": [
+        "list",
+        "growth_plan"
+      ]
     },
     "get_opportunity": {
       "about": "One action in full: reason, evidence, steps, drafts, contacts.",
-      "views": ["detail"]
+      "views": [
+        "detail"
+      ]
     },
     "get_content_brief": {
       "about": "The evidence for a page that would win one tracked question.",
-      "views": ["brief"]
+      "views": [
+        "brief"
+      ]
     },
     "get_demand": {
       "about": "What people ask AI in the brand's market, and the searches AI runs behind the scenes.",
-      "views": ["suggested", "clusters", "fanout", "health", "fanout_clusters", "recommend"]
+      "views": [
+        "suggested",
+        "clusters",
+        "fanout",
+        "health",
+        "fanout_clusters",
+        "recommend"
+      ]
     },
     "get_seo": {
-      "about": "Google organic search: the brand's monthly snapshots, plus keyword ideas for any seed and a lookup of any website, fetched once inside the brand's research allowance.",
-      "views": ["keywords", "content_keywords", "competitor_keywords", "keyword_gap", "scorecard", "top_pages", "keyword_ideas", "site_lookup"]
+      "about": "Google organic search for the brand and its tracked competitors, from Yozigo's monthly snapshots.",
+      "views": [
+        "keywords",
+        "content_keywords",
+        "competitor_keywords",
+        "keyword_gap",
+        "scorecard",
+        "top_pages"
+      ]
     },
     "get_backlinks": {
       "about": "Backlinks, joined with whether AI cites the linking site.",
-      "views": ["ai_cited", "gap", "backlink_gap"]
+      "views": [
+        "ai_cited",
+        "gap",
+        "backlink_gap"
+      ]
     },
     "get_ai_traffic": {
       "about": "Which AI crawlers reach the site and whether robots.txt lets them in.",
-      "views": ["crawlers"]
+      "views": [
+        "crawlers"
+      ]
     },
     "audit": {
-      "about": "Scores one public page for how well AI engines can read, trust and quote it; also the stored findings across the brand's pages, and measured page speed.",
-      "views": ["live", "ai_access", "compare", "draft", "site", "speed"]
+      "about": "Scores one public page for how well AI engines can read, trust and quote it.",
+      "views": [
+        "live",
+        "ai_access",
+        "compare",
+        "draft"
+      ]
     },
     "generate_fix": {
       "about": "Ready-to-paste files: llms.txt, robots.txt rules, schema.",
-      "views": ["llms_txt", "robots", "schema"]
+      "views": [
+        "llms_txt",
+        "robots",
+        "schema"
+      ]
     },
     "get_whats_changed": {
       "about": "One-call briefing for a period against the one before it.",
-      "views": ["digest", "around"]
+      "views": [
+        "digest",
+        "around"
+      ]
     },
     "explain": {
       "about": "Explains a Yozigo metric or term.",
       "views": []
     },
+    "research": {
+      "about": "Fresh data on any keyword, website or page. Keyword ideas, a website lookup and backlinks are fetched once, inside the account's research allowance; page speed and stored site findings cost nothing.",
+      "views": [
+        "keyword_ideas",
+        "site_lookup",
+        "backlinks",
+        "page_speed",
+        "site_issues"
+      ]
+    },
     "track_prompts": {
-      "about": "Adds prompts to tracking after a preview and a confirmation. Not used by these skills.",
+      "about": "Adds questions to tracking, after a preview and the person's yes. Used by the setup skill only.",
+      "views": []
+    },
+    "create_brand": {
+      "about": "Adds a brand to the account, after a preview and the person's yes. Setup skill only; offered when the server has chat setup switched on.",
+      "views": []
+    },
+    "find_competitors": {
+      "about": "Finds the brand's likely competitors. Saves nothing. Setup skill only.",
+      "views": []
+    },
+    "save_competitors": {
+      "about": "Adds or removes tracked competitors, after a preview and the person's yes. Setup skill only.",
+      "views": []
+    },
+    "suggest_questions": {
+      "about": "Suggests buyer questions to track for a new brand. Saves nothing. Setup skill only.",
+      "views": []
+    },
+    "first_scan": {
+      "about": "Asks every AI engine on the plan each tracked question once and turns on the daily check. Setup skill only.",
+      "views": []
+    },
+    "first_scan_status": {
+      "about": "How far the brand's first check is. Setup skill only.",
       "views": []
     }
-  }
+  },
+  "setup_only": [
+    "create_brand",
+    "find_competitors",
+    "save_competitors",
+    "suggest_questions",
+    "first_scan",
+    "first_scan_status",
+    "track_prompts"
+  ]
 }
