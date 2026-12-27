@@ -63,6 +63,11 @@ Code settings:
 "mcp__plugin_yozigo_yozigo__*"
 ```
 
+When you type a skill's command (`/yozigo:action-plan`), nothing is asked.
+When you ask in your own words and Claude picks a Yozigo skill by itself,
+Claude Code asks once whether it may use that skill; choose "always allow".
+A plugin cannot switch that question off for you.
+
 ChatGPT and claude.ai ask in their own way the first time a tool runs; choose
 "Always allow" there.
 
