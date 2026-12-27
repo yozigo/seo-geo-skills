@@ -34,8 +34,9 @@ matters; never fill the gap with estimates.
    person asked for them.
 
 2. **Read the keyword table.** Each row has `keyword`, `search_volume`,
-   `difficulty`, `intent` where known, `who_ranks`, `their_position`, and
-   `use_for_prompt`, the tracked prompt it fits. The summary says the level
+   `difficulty`, `intent` where known, `who_ranks` (a tracked competitor that
+   ranks for it) with `their_position` (that competitor's position on Google,
+   not the brand's), and `use_for_prompt`, the tracked prompt it fits. The summary says the level
    shown (easy, medium or hard), how many exist at each level, and the "data
    as of" date. The server asks that this one table be the keyword research:
    do not call other `get_seo` views for the same message.
@@ -50,18 +51,25 @@ matters; never fill the gap with estimates.
 
 ## Deliverable
 
-State the country and the "data as of" date first.
+State the "data as of" date first, and how many keywords are shown out of how
+many, from `showing`. State the country if you set one. With none set, the
+result covers the brand's default country and does not name it: say that.
 
-| Keyword | Searches / mo | Difficulty | Intent | Who ranks now | Use it for |
+| Keyword | Searches / mo | Difficulty | Intent | Who ranks now (position) | Use it for |
 | --- | --- | --- | --- | --- | --- |
+
+A row with no `who_ranks` has no tracked competitor ranking: write "none
+listed".
 
 Then, in prose:
 
 - **Start here.** The first rows, and why: the server orders by fit to the
   prompt, then search volume, at the level shown.
 - **Pages to build.** Each group, with the prompt it serves and its keywords.
-- **What people ask AI.** The first suggested questions, with the country and
-  demand level each row states, and how many there are in all.
+- **Questions worth tracking in AI.** The first suggested questions, with the
+  country and demand level each row states, and how many there are in all.
+  These are Yozigo's suggestions for this market. Do not present them as a
+  count of what people asked.
 - **What is not here.** If the topic returned nothing, say that it is outside
   the stored research.
 

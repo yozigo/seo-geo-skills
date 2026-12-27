@@ -28,7 +28,7 @@ the first thing for them.
    - `get_visibility view=overview`
    - `get_brand_context view=coverage`
 
-   The overview carries a note not to call `get_opportunities` for this
+   The overview can carry a note not to call `get_opportunities` for this
    week's actions. That note is about the action list. The growth plan is a
    different view, and this skill needs it.
 
@@ -70,9 +70,10 @@ the first thing for them.
    - `win_prompts_with_content` gives the prompt's id, not its wording. Call
      it "the question you are most absent from", and name it when the brief
      comes back. Do not guess the wording.
-   - For `act_on_opportunities`, take the action from the first row of the
-     overview's `totals.week_plan`, which is ordered by impact. The action
-     named in the lever's `evidence` can be a different one.
+   - For `act_on_opportunities`, the overview sometimes carries
+     `totals.week_plan`, the week's actions ordered by impact. When it is
+     there, take the action from its first row. When it is not, use the
+     lever's `next_args.opportunity_id`.
 
 6. **Offer to run it now**, and run it after a yes.
 
@@ -105,8 +106,7 @@ Close by offering to run the first step.
 ## When something fails
 
 - **`get_opportunities` returns no rows.** Read its `empty_reason`. With no
-  levers, lead with the overview and the first row of `totals.week_plan`, and
-  offer the `ai-visibility` skill.
+  levers, lead with the overview and offer the `ai-visibility` skill.
 - **`verdict` is absent.** Do not compare, and do not give a reason for its
   absence: the results do not state one.
 - **A result is marked low sample.** Call the figure an early signal.

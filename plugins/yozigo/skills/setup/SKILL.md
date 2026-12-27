@@ -21,7 +21,9 @@ out how far the person has got and moves them one step.
 
 ## Steps
 
-1. **`list_my_brands`.** Read the result and pick the first line that fits.
+1. **`list_my_brands`.** Find the brand the person named, or their only
+   brand, and pick the first line that fits it. Other organisations and
+   brands in the result do not decide the line.
 
    | What you see | What to say and do |
    | --- | --- |
@@ -33,7 +35,7 @@ out how far the person has got and moves them one step.
 
 2. **Show what is tracked.** One batch, with the brand:
    - `get_brand_context view=profile`
-   - `get_brand_context view=plan`
+   - `get_brand_context view=plan` with `detail=full`
    - `get_brand_context view=coverage`
 
 3. **Point out what is thin.** Few tracked competitors, one country, a feed
@@ -64,8 +66,8 @@ Then offer the `action-plan` skill.
 
 ## When something fails
 
-- **Several organisations.** List them with their plans and ask which one to
-  use.
+- **The brand is in several organisations, or the person named none and has
+  several.** List them with their plans and ask which one to use.
 - **The plan has ended.** The result says so. Pass on what the result says, and tell
   the person a plan is chosen in the Yozigo app after signing in at
   https://accounts.yozigo.ai/login.
