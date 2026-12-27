@@ -40,7 +40,9 @@ country or a period the person asked for goes in `engines`, `region` or
    named on one engine and absent on another is a pattern worth stating.
 
 4. **Go prompt by prompt.** Each row of the improve view is a weak prompt with
-   the rival AI names most (`top_rival`, `rival_named_pct`), the searches AI
+   the tracked rival AI names most (`top_rival`, `rival_named_pct`), the
+   brand AI names most whether tracked or not (`top_brand`, `top_brand_pct`,
+   `top_brand_tracked`), the searches AI
    ran (`searches_ai_ran`), the sites AI cited (`sites_ai_cites`), whether the
    brand's own site was cited (`your_site_cited`), and `steps`, each naming the
    call that holds the evidence.
@@ -61,8 +63,9 @@ country or a period the person asked for goes in `engines`, `region` or
   | --- | --- | --- | --- | --- |
 
 - **Where you are missing.** The weakest prompts the result returned, each
-  with the rival named instead and the sites AI cited. Say how many prompts
-  there are in all, from `showing`.
+  with the brand named most, the tracked rival named most when it is a
+  different one, and the sites AI cited. Say how many prompts were checked,
+  from `showing`.
 - **What AI said.** One excerpt from a real answer, with the engine.
 - **What to do.** The first `steps` entry of the weakest prompt, in plain
   words.

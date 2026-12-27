@@ -43,9 +43,10 @@ empty or still literal, take both from the person's message.
 
 5. **Read the keyword gap.** Rows are keywords a competitor ranks for and the
    brand does not, with `search_volume`, `difficulty`, `cpc` and each
-   competitor's position. `totals.counts` splits them into missing, weaker and
-   stronger. To see near misses, call the same view with `gap_type=weaker` in
-   a later message. Report the count in `showing` and any note about keywords
+   competitor's position. This call returns the missing keywords only, so a
+   zero for weaker or stronger in `totals.counts` does not mean there are
+   none. Near misses come from the same view with `gap_type=weaker`, in a
+   later message. Report the count in `showing` and any note about keywords
    left out as the result words them.
 
 6. **See where the rival wins in AI answers**, in a second batch:
@@ -73,13 +74,14 @@ empty or still literal, take both from the person's message.
 5. **Verdict**, in two or three sentences, on the three gaps these results
    measure: the prompts where AI names the rival and not the brand, the
    keywords a competitor ranks for and the brand does not, and authority
-   (referring domains and domain rank). Say which is widest. The results do
-   not show whether the brand has a page for a prompt, so do not say it has
-   none.
+   (referring domains and domain rank). State each with its figures. They
+   are in different units, so do not rank one against another. The results
+   do not show whether the brand has a page for a prompt, so do not say it
+   has none.
 
-Then offer one step. If the widest gap is authority, `get_backlinks view=gap`
-for the pages that link to rivals and not the brand. Otherwise the
-`content-brief` skill on the first prompt the rival wins.
+Then offer one step: the `content-brief` skill on the first prompt the rival
+wins. Mention in one line that `get_backlinks view=gap` shows the pages that
+link to rivals and not the brand, for the authority side.
 
 ## What not to do
 

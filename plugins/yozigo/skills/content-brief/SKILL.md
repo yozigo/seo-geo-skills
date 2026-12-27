@@ -30,12 +30,13 @@ narrow the brief to that engine.
    - `get_content_brief` with `limit=50` and `prompt` set to the topic. If
      the topic came from an earlier Yozigo result that holds a `prompt_id`,
      pass `prompt_id` and leave `prompt` out.
-   - `get_brand_context view=writer`
+   - `get_brand_context view=writer` with `limit=50`
 
 3. **When the brief answers that no tracked prompt is worded like the
    topic**, do not write a brief from memory. Make one more call,
-   `get_prompts view=list`, show the closest tracked prompts, and ask which to
-   use. A new prompt is added to tracking in the Yozigo app. Stop here.
+   `get_prompts view=list` with `limit=100`, pick the tracked prompts closest
+   in meaning to the topic, show up to five, and ask which to use. If none is
+   close, say so. A new prompt is added to tracking in the Yozigo app. Stop here.
 
 4. **Read the evidence** in the brief result:
    - the rows are the searches AI engines ran to answer this prompt, with how
@@ -71,7 +72,8 @@ A brief someone can hand to a writer.
   line on what it must answer. Put the direct answer first under each heading.
 - **Keywords to use.** Keyword, searches a month, who ranks now, and the
   section that covers it. Say how many loosely matched keywords you left out.
-- **Pages AI cites today.** Address and number of answers citing each.
+- **Pages AI cites today.** Address and number of answers citing each, then
+  one line with the companies and products AI names in these answers.
 - **Facts and links.** From the writer view: what to state about the brand,
   which of its pages to link to, and the claims to check first.
 
