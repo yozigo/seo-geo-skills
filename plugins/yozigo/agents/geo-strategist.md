@@ -29,9 +29,11 @@ sees only your final report, so it has to stand alone.
 3. **Work in steps. Each step answers one plain question.** You have no
    message from the person to pass on, so pass that step's question as
    `question`, in one plain sentence, and set `view` and every filter
-   yourself. After each result read `applied`: if the server took a filter
-   from your wording that you did not intend, repeat nothing, and note it
-   under Gaps.
+   yourself. The server reads filters from the wording, so keep the sentence
+   free of topic words you do not mean as a filter. After each result read
+   `applied` and `notes`: if the server narrowed the result by a topic,
+   engine, country or source you did not intend, repeat nothing, say so next
+   to the figures, and note it under Gaps.
 
 4. **Respect the limits.** At most four calls in a step, sent together. Wait
    for the results before the next step. At most sixteen calls in a run. A

@@ -105,6 +105,12 @@ for (const name of readdirSync(skillsDir).sort()) {
   }
   checkCalls(text, rel);
   firstBatches(text, rel);
+  if (name !== "foundations") {
+    const q = text.split(START)[0].match(/\*\*Question to send:\*\* `([^`]+)`/);
+    if (!q) problems.push(`${rel}: no "Question to send"`);
+    else if (!q[1].includes("<brand>")) problems.push(`${rel}: the question to send has no <brand>`);
+    else if (/visib|keyword|competitor|audit|brief|demand|chatgpt|gemini|perplexity|copilot|google/i.test(q[1])) problems.push(`${rel}: the question to send holds a word the server reads as a filter`);
+  }
 
   if (display[name]) {
     const [title, short] = display[name];

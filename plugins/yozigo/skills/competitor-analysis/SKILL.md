@@ -14,6 +14,8 @@ argument-hint: "[your brand] [competitor name or domain]"
 **Input:** `$ARGUMENTS` is the brand and, if given, one competitor. If it is
 empty or still literal, take both from the person's message.
 
+**Question to send:** `Who is named instead of <brand>?`
+
 ## Steps
 
 1. **One batch of four calls.** Pass the brand on the last three.
@@ -23,49 +25,61 @@ empty or still literal, take both from the person's message.
    - `get_seo view=keyword_gap`
 
 2. **Pick the rival to study.** The one the person named. If they named none,
-   the one the landscape result names in `guide`. If there is no `guide`, the
-   first row where `is_you` is false.
+   the first landscape row where `is_you` is false.
 
 3. **Read the standing in AI answers** from the landscape: each brand's
    `share_of_voice_pct`, `mention_rate_pct`, `avg_position` and
    `sentiment_score`, and in `totals` the brand's own share and `your_rank`.
    The unit of `responses` here is prompt checks, one per prompt per day. Say
-   so if you quote it.
+   so if you quote it. If `showing` says fewer rows came back than there are
+   brands, say so.
 
 4. **Read the standing on Google** from the scorecard: `organic_traffic`,
    `organic_keywords`, `referring_domains` and `domain_rank` per site. A value
    of null means that side is not loaded. Quote the "data as of" date when the
-   result carries one.
+   result carries one. The scorecard covers the sites tracked on Google, which
+   can be a different set from the brands tracked in AI answers. Keep the two
+   tables apart, and do not fill one from the other.
 
 5. **Read the keyword gap.** Rows are keywords a competitor ranks for and the
    brand does not, with `search_volume`, `difficulty`, `cpc` and each
    competitor's position. `totals.counts` splits them into missing, weaker and
    stronger. To see near misses, call the same view with `gap_type=weaker` in
-   a later message.
+   a later message. Report the count in `showing` and any note about keywords
+   left out as the result words them.
 
 6. **See where the rival wins in AI answers**, in a second batch:
    `get_competitor view=gap` with the rival's name. It returns the prompts
-   where AI names the rival and not the brand, the engines that favour it, and
-   the sites behind those answers.
+   where AI names the rival and not the brand, the sites behind those
+   answers, and in `totals.by_engine` the share of answers naming the rival
+   (`rival_pct`) and the brand (`you_pct`) on each engine.
 
 ## Deliverable
 
-1. **Comparison table**, one row per brand:
+1. **In AI answers**, one row per brand the landscape returned:
 
-   | Brand | Share of voice % | Mention rate % | Avg position | Traffic / mo | Organic keywords | Referring domains |
-   | --- | --- | --- | --- | --- | --- | --- |
+   | Brand | Share of voice % | Mention rate % | Avg position | Sentiment |
+   | --- | --- | --- | --- | --- |
 
-2. **Where the rival wins in AI answers.** The prompts, the engines, and the
+2. **On Google**, one row per site the scorecard returned:
+
+   | Site | Traffic / mo | Organic keywords | Referring domains | Domain rank |
+   | --- | --- | --- | --- | --- |
+
+3. **Where the rival wins in AI answers.** The prompts, the engines, and the
    sites AI cites there.
-3. **Keyword gaps on Google.** Keyword, searches a month, difficulty, the best
+4. **Keyword gaps on Google.** Keyword, searches a month, difficulty, the best
    competitor position.
-4. **Verdict**, in two or three sentences: is the brand losing on content
-   (prompts and keywords with no page), on authority (referring domains far
-   below), or on the sites AI cites? Use only what the results show.
+5. **Verdict**, in two or three sentences, on the three gaps these results
+   measure: the prompts where AI names the rival and not the brand, the
+   keywords a competitor ranks for and the brand does not, and authority
+   (referring domains and domain rank). Say which is widest. The results do
+   not show whether the brand has a page for a prompt, so do not say it has
+   none.
 
-Then offer one step: the `content-brief` skill on the first prompt the rival
-wins, or `get_backlinks view=gap` for the pages that link to rivals and not
-the brand.
+Then offer one step. If the widest gap is authority, `get_backlinks view=gap`
+for the pages that link to rivals and not the brand. Otherwise the
+`content-brief` skill on the first prompt the rival wins.
 
 ## What not to do
 
@@ -90,17 +104,18 @@ the brand.
 1. **Account check first.** Unless this conversation already holds a Yozigo result for this brand, put `list_my_brands` in the first batch of calls.
    - No Yozigo tools in this session: say what you were about to pull, give the connect steps below, and stop.
    - The tools are there but the person cannot sign in, or `orgs` comes back empty: they have no Yozigo account yet. Send them to https://accounts.yozigo.ai/signup to create one (an existing account signs in at https://accounts.yozigo.ai/login), ask them to tell you when it is done, and stop.
-   - An organisation with no brand: ask them to add their brand in the Yozigo app after signing in, and stop.
+   - No organisation holds a brand: ask them to add their brand in the Yozigo app after signing in, and stop. An organisation with no brand does not matter when another one holds the brand.
+   - The brand they named is not in the list: show the brands that are, and ask which to use. Stop.
    - Several brands and none named: ask which one, and stop.
    - A brand with no `latest_data`: its first check has not finished. Say so. Do not report it as zero.
-2. **Every figure comes from a tool result** and is quoted with its period and its unit. When a result carries an `empty_reason`, pass the reason on. Missing is never zero.
+2. **Every figure comes from a tool result** and is quoted with its period and its unit. When a result carries an `empty_reason`, pass the reason on. Missing is never zero. When `notes` or `showing` say that rows were left out or that more exist, call the list partial.
 3. **Never fill a gap** with a web search, a page fetch, or what you already know about the site. A guessed figure looks the same as a measured one to the person reading it.
-4. **Pass the person's message, unchanged, as `question`** on every call, and set `view` and the filters yourself. Then read `applied` in the result: if the server took a filter from the wording that the person did not mean, say which one before drawing any conclusion from an empty or narrow result.
-5. **Call budget for one message:** at most four calls, sent together. Calls that read one named thing (`get_prompt`, `get_source`, `get_competitor`, `get_opportunity`, `get_content_brief`, `audit`, `generate_fix`) may follow in a second batch, up to eight calls in total. Never repeat a call that was stopped; report what you have.
+4. **`question` is the skill's own sentence**, given under "Question to send", with the brand filled in, and the same on every call of one run. Do not put the person's message or the slash command there. The server reads filters out of that text: a skill's name becomes a topic filter, and an engine named in a topic becomes an engine filter. What the person did ask for goes into arguments you set yourself: `engines`, `region` or `country`, `window`, `topics`, `include`. For a call outside a skill's steps, such as the step after a yes, send what that call is for as one plain sentence. Then read `applied` and `notes` in each result: if the result was narrowed by a topic, engine, country or source the person did not ask for, say which one before any figure.
+5. **Call budget for one message:** at most four calls, sent together. Calls that read one named thing (`get_prompt`, `get_source`, `get_competitor`, `get_opportunity`, `get_content_brief`, `audit`, `generate_fix`) may follow in a second batch, up to eight calls in total; any other call past the fourth is not run. The connector's own instructions state the limit of four; it runs these one-item reads past it. A call that answers "not run" is never repeated: report what you have. A call that answers `busy` did not run and may be sent once more.
 6. **Keep the server's order.** Rows arrive ranked by rule. Choose from the top and explain the choice. Do not re-rank and do not attach a score of your own.
-7. **Where the host shows Yozigo panels** (ChatGPT, claude.ai), do not repeat their rows: give the verdict, the one thing to do, and the offer. In a terminal (Claude Code), write the deliverable in full.
+7. **Where the host shows Yozigo panels** (ChatGPT, claude.ai), do not repeat their rows: give the verdict, the one thing to do, and the offer. In a terminal (Claude Code), write the deliverable in full; a note in a result that says a panel already shows the rows does not apply there.
 8. **Change nothing on the account.** These skills read. Adding a brand, a competitor or a prompt is done by the person in the Yozigo app.
-9. **Close with one next step** that you can run here, and run it after a yes. Never close with a menu.
+9. **Close with one next step** that you can run here, and run it after a yes. Never close with a menu. A step that names another Yozigo skill runs that skill if it is installed (in Claude Code, `/yozigo:<name>`); if it is not, make the call the result names for that step.
 
 **Connect steps.** Claude Code: `claude mcp add --transport http yozigo https://mcp.yozigo.ai/mcp`, then `/mcp` to sign in. The Yozigo plugin does this for you. ChatGPT and claude.ai: add a custom connector with the address `https://mcp.yozigo.ai/mcp`. Signing in uses the person's own Yozigo account; there is no key to paste.
 <!-- shared:end -->

@@ -80,7 +80,7 @@ report.
 - Keyword research covers the keywords stored for your brand and your tracked
   competitors. It does not look up a new seed keyword.
 - Competitor analysis covers competitors you track in Yozigo.
-- Site audit scores up to four pages per run and does not measure loading
+- Site audit scores up to three pages per run and does not measure loading
   speed.
 - Account creation and brand setup happen in the Yozigo app, not in the chat.
 

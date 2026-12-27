@@ -15,22 +15,28 @@ argument-hint: "[brand or website]"
 **Input:** `$ARGUMENTS` is the brand or website. If it is empty or still
 literal, take it from the person's message.
 
+**Question to send:** `How often is <brand> named, by engine?` An engine, a
+country or a period the person asked for goes in `engines`, `region` or
+`window`.
+
 ## Steps
 
 1. **One batch of four calls.** Pass the brand on the last three.
    - `list_my_brands`
    - `get_visibility view=overview`
    - `get_visibility view=engines`
-   - `get_prompts view=improve`
+   - `get_prompts view=improve` with `limit=5`
 
 2. **Read the headline** from the overview: `totals.visibility_pct`,
-   `totals.avg_position`, `totals.sentiment_score`, `totals.responses`, the
-   window, and `verdict` against tracked competitors. If
-   `totals.sentiment_reliability` is `low`, do not lead with sentiment.
+   `totals.avg_position`, `totals.sentiment_score`, `totals.responses`, and
+   the window. `verdict` is an object beside `totals` (not inside it):
+   `status`, `you_pct`, `peer_median_pct`, `peers`. When the totals carry
+   `sentiment_reliability` and it is `low`, do not lead with sentiment.
 
 3. **Compare the engines.** Each row of the engines view has
    `visibility_pct`, its change in points, `avg_position`, `mentions` and
-   `responses`. Name the engine furthest below the others. A brand that is
+   `responses`. Use the engine names the rows use. Name the engine furthest
+   below the others. A brand that is
    named on one engine and absent on another is a real pattern, because
    engines draw on different sources.
 
@@ -41,8 +47,10 @@ literal, take it from the person's message.
    call that holds the evidence.
 
 5. **Show what AI said**, in a second batch: `get_prompt view=answers` with
-   the `prompt_id` of the first improve row. Quote one short excerpt that
-   names the rival and not the brand.
+   the `prompt_id` of the first improve row. Quote one short excerpt and name
+   its engine. Excerpts are cut short, so the rival's name may not be in the
+   text: then say which brands the row lists in `brands_named`. That list can
+   hold phrases that are not brands. Leave those out.
 
 ## Deliverable
 
@@ -53,14 +61,17 @@ literal, take it from the person's message.
   | Engine | Visibility % | Change (pts) | Avg position | Answers |
   | --- | --- | --- | --- | --- |
 
-- **Where you are missing.** The weak prompts, each with the rival named
-  instead and the sites AI cited.
+- **Where you are missing.** The weakest prompts the result returned, each
+  with the rival named instead and the sites AI cited. Say how many prompts
+  there are in all, from `showing`.
 - **What AI said.** One excerpt from a real answer, with the engine.
 - **What to do.** The first `steps` entry of the weakest prompt, in plain
   words.
 
-Then offer the step that entry names: the `content-brief` skill for a page to
-write, or the `competitor-analysis` skill for a rival to close on.
+Then offer the step that entry names. An entry that calls
+`get_content_brief` is the `content-brief` skill, for a page to write. An
+entry that calls `get_competitor` is the `competitor-analysis` skill, for a
+rival to close on.
 
 ## What not to do
 
@@ -84,17 +95,18 @@ write, or the `competitor-analysis` skill for a rival to close on.
 1. **Account check first.** Unless this conversation already holds a Yozigo result for this brand, put `list_my_brands` in the first batch of calls.
    - No Yozigo tools in this session: say what you were about to pull, give the connect steps below, and stop.
    - The tools are there but the person cannot sign in, or `orgs` comes back empty: they have no Yozigo account yet. Send them to https://accounts.yozigo.ai/signup to create one (an existing account signs in at https://accounts.yozigo.ai/login), ask them to tell you when it is done, and stop.
-   - An organisation with no brand: ask them to add their brand in the Yozigo app after signing in, and stop.
+   - No organisation holds a brand: ask them to add their brand in the Yozigo app after signing in, and stop. An organisation with no brand does not matter when another one holds the brand.
+   - The brand they named is not in the list: show the brands that are, and ask which to use. Stop.
    - Several brands and none named: ask which one, and stop.
    - A brand with no `latest_data`: its first check has not finished. Say so. Do not report it as zero.
-2. **Every figure comes from a tool result** and is quoted with its period and its unit. When a result carries an `empty_reason`, pass the reason on. Missing is never zero.
+2. **Every figure comes from a tool result** and is quoted with its period and its unit. When a result carries an `empty_reason`, pass the reason on. Missing is never zero. When `notes` or `showing` say that rows were left out or that more exist, call the list partial.
 3. **Never fill a gap** with a web search, a page fetch, or what you already know about the site. A guessed figure looks the same as a measured one to the person reading it.
-4. **Pass the person's message, unchanged, as `question`** on every call, and set `view` and the filters yourself. Then read `applied` in the result: if the server took a filter from the wording that the person did not mean, say which one before drawing any conclusion from an empty or narrow result.
-5. **Call budget for one message:** at most four calls, sent together. Calls that read one named thing (`get_prompt`, `get_source`, `get_competitor`, `get_opportunity`, `get_content_brief`, `audit`, `generate_fix`) may follow in a second batch, up to eight calls in total. Never repeat a call that was stopped; report what you have.
+4. **`question` is the skill's own sentence**, given under "Question to send", with the brand filled in, and the same on every call of one run. Do not put the person's message or the slash command there. The server reads filters out of that text: a skill's name becomes a topic filter, and an engine named in a topic becomes an engine filter. What the person did ask for goes into arguments you set yourself: `engines`, `region` or `country`, `window`, `topics`, `include`. For a call outside a skill's steps, such as the step after a yes, send what that call is for as one plain sentence. Then read `applied` and `notes` in each result: if the result was narrowed by a topic, engine, country or source the person did not ask for, say which one before any figure.
+5. **Call budget for one message:** at most four calls, sent together. Calls that read one named thing (`get_prompt`, `get_source`, `get_competitor`, `get_opportunity`, `get_content_brief`, `audit`, `generate_fix`) may follow in a second batch, up to eight calls in total; any other call past the fourth is not run. The connector's own instructions state the limit of four; it runs these one-item reads past it. A call that answers "not run" is never repeated: report what you have. A call that answers `busy` did not run and may be sent once more.
 6. **Keep the server's order.** Rows arrive ranked by rule. Choose from the top and explain the choice. Do not re-rank and do not attach a score of your own.
-7. **Where the host shows Yozigo panels** (ChatGPT, claude.ai), do not repeat their rows: give the verdict, the one thing to do, and the offer. In a terminal (Claude Code), write the deliverable in full.
+7. **Where the host shows Yozigo panels** (ChatGPT, claude.ai), do not repeat their rows: give the verdict, the one thing to do, and the offer. In a terminal (Claude Code), write the deliverable in full; a note in a result that says a panel already shows the rows does not apply there.
 8. **Change nothing on the account.** These skills read. Adding a brand, a competitor or a prompt is done by the person in the Yozigo app.
-9. **Close with one next step** that you can run here, and run it after a yes. Never close with a menu.
+9. **Close with one next step** that you can run here, and run it after a yes. Never close with a menu. A step that names another Yozigo skill runs that skill if it is installed (in Claude Code, `/yozigo:<name>`); if it is not, make the call the result names for that step.
 
 **Connect steps.** Claude Code: `claude mcp add --transport http yozigo https://mcp.yozigo.ai/mcp`, then `/mcp` to sign in. The Yozigo plugin does this for you. ChatGPT and claude.ai: add a custom connector with the address `https://mcp.yozigo.ai/mcp`. Signing in uses the person's own Yozigo account; there is no key to paste.
 <!-- shared:end -->

@@ -20,18 +20,24 @@ Yozigo tools exist in the session at all.
 
 ## Mode A: the person has a brand in Yozigo
 
+**Question to send:** `What do customers of <brand> ask?`
+
 1. **One batch of four calls**, with the brand:
    - `list_my_brands`
-   - `get_demand view=suggested`
-   - `get_demand view=fanout_clusters`
+   - `get_demand view=suggested` with `limit=15`
+   - `get_demand view=fanout_clusters` with `limit=10`
    - `get_prompts view=content_targets`
 
-2. **Read the suggested questions**: what people ask AI in this market, with
-   intent, funnel stage and measured demand where it exists.
+2. **Read the suggested questions**: what people ask AI in this market. Each
+   row has `prompt`, `funnel`, `intent`, `region`, `demand_level`, and a
+   Google `keyword` with its `search_volume`. That volume belongs to the
+   keyword, which can fit the question loosely. It is not a count of people
+   asking AI.
 
 3. **Read the fan-out clusters**: the groups of searches AI engines ran behind
-   the scenes while answering, with their trend. A page that answers a whole
-   group serves many questions at once.
+   the scenes while answering. Each row has `cluster`, `description`, `times`,
+   `queries`, `prompts` and `trend`. A page that answers a whole group serves
+   many questions at once.
 
 4. **Read the content targets**: the tracked prompts most winnable with a new
    page, with the post type and the reason.
@@ -39,7 +45,8 @@ Yozigo tools exist in the session at all.
 ### Deliverable for mode A
 
 - **What people ask AI in your market.** The suggested questions, grouped by
-  funnel stage.
+  funnel stage, with the country each row states. Say how many there are in
+  all, from `showing`.
 - **What AI searches for behind the scenes.** The fan-out groups.
 - **Write these first.** The first content targets, each with its post type
   and reason, in the server's order.
@@ -97,17 +104,18 @@ measurements.
 1. **Account check first.** Unless this conversation already holds a Yozigo result for this brand, put `list_my_brands` in the first batch of calls.
    - No Yozigo tools in this session: say what you were about to pull, give the connect steps below, and stop.
    - The tools are there but the person cannot sign in, or `orgs` comes back empty: they have no Yozigo account yet. Send them to https://accounts.yozigo.ai/signup to create one (an existing account signs in at https://accounts.yozigo.ai/login), ask them to tell you when it is done, and stop.
-   - An organisation with no brand: ask them to add their brand in the Yozigo app after signing in, and stop.
+   - No organisation holds a brand: ask them to add their brand in the Yozigo app after signing in, and stop. An organisation with no brand does not matter when another one holds the brand.
+   - The brand they named is not in the list: show the brands that are, and ask which to use. Stop.
    - Several brands and none named: ask which one, and stop.
    - A brand with no `latest_data`: its first check has not finished. Say so. Do not report it as zero.
-2. **Every figure comes from a tool result** and is quoted with its period and its unit. When a result carries an `empty_reason`, pass the reason on. Missing is never zero.
+2. **Every figure comes from a tool result** and is quoted with its period and its unit. When a result carries an `empty_reason`, pass the reason on. Missing is never zero. When `notes` or `showing` say that rows were left out or that more exist, call the list partial.
 3. **Never fill a gap** with a web search, a page fetch, or what you already know about the site. A guessed figure looks the same as a measured one to the person reading it.
-4. **Pass the person's message, unchanged, as `question`** on every call, and set `view` and the filters yourself. Then read `applied` in the result: if the server took a filter from the wording that the person did not mean, say which one before drawing any conclusion from an empty or narrow result.
-5. **Call budget for one message:** at most four calls, sent together. Calls that read one named thing (`get_prompt`, `get_source`, `get_competitor`, `get_opportunity`, `get_content_brief`, `audit`, `generate_fix`) may follow in a second batch, up to eight calls in total. Never repeat a call that was stopped; report what you have.
+4. **`question` is the skill's own sentence**, given under "Question to send", with the brand filled in, and the same on every call of one run. Do not put the person's message or the slash command there. The server reads filters out of that text: a skill's name becomes a topic filter, and an engine named in a topic becomes an engine filter. What the person did ask for goes into arguments you set yourself: `engines`, `region` or `country`, `window`, `topics`, `include`. For a call outside a skill's steps, such as the step after a yes, send what that call is for as one plain sentence. Then read `applied` and `notes` in each result: if the result was narrowed by a topic, engine, country or source the person did not ask for, say which one before any figure.
+5. **Call budget for one message:** at most four calls, sent together. Calls that read one named thing (`get_prompt`, `get_source`, `get_competitor`, `get_opportunity`, `get_content_brief`, `audit`, `generate_fix`) may follow in a second batch, up to eight calls in total; any other call past the fourth is not run. The connector's own instructions state the limit of four; it runs these one-item reads past it. A call that answers "not run" is never repeated: report what you have. A call that answers `busy` did not run and may be sent once more.
 6. **Keep the server's order.** Rows arrive ranked by rule. Choose from the top and explain the choice. Do not re-rank and do not attach a score of your own.
-7. **Where the host shows Yozigo panels** (ChatGPT, claude.ai), do not repeat their rows: give the verdict, the one thing to do, and the offer. In a terminal (Claude Code), write the deliverable in full.
+7. **Where the host shows Yozigo panels** (ChatGPT, claude.ai), do not repeat their rows: give the verdict, the one thing to do, and the offer. In a terminal (Claude Code), write the deliverable in full; a note in a result that says a panel already shows the rows does not apply there.
 8. **Change nothing on the account.** These skills read. Adding a brand, a competitor or a prompt is done by the person in the Yozigo app.
-9. **Close with one next step** that you can run here, and run it after a yes. Never close with a menu.
+9. **Close with one next step** that you can run here, and run it after a yes. Never close with a menu. A step that names another Yozigo skill runs that skill if it is installed (in Claude Code, `/yozigo:<name>`); if it is not, make the call the result names for that step.
 
 **Connect steps.** Claude Code: `claude mcp add --transport http yozigo https://mcp.yozigo.ai/mcp`, then `/mcp` to sign in. The Yozigo plugin does this for you. ChatGPT and claude.ai: add a custom connector with the address `https://mcp.yozigo.ai/mcp`. Signing in uses the person's own Yozigo account; there is no key to paste.
 <!-- shared:end -->
