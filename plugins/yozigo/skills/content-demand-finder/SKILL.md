@@ -1,0 +1,113 @@
+---
+name: content-demand-finder
+description: >
+  Find what customers ask AI assistants in a market and turn it into content
+  to write. With a Yozigo account it uses measured demand; with no account it
+  reasons from the business description and states no numbers. Use when the
+  person does not know what to write about, asks for content ideas, a content
+  plan, or what their customers ask ChatGPT.
+argument-hint: "<website> [what you sell] [who buys] [market]"
+---
+
+# Content demand finder
+
+**Input:** `$ARGUMENTS` is the website and anything the person said about what
+they sell, who buys and where. If it is empty or still literal, take it from
+the person's message.
+
+This skill has two modes. Pick by what `list_my_brands` returns, or by whether
+Yozigo tools exist in the session at all.
+
+## Mode A: the person has a brand in Yozigo
+
+1. **One batch of four calls**, with the brand:
+   - `list_my_brands`
+   - `get_demand view=suggested`
+   - `get_demand view=fanout_clusters`
+   - `get_prompts view=content_targets`
+
+2. **Read the suggested questions**: what people ask AI in this market, with
+   intent, funnel stage and measured demand where it exists.
+
+3. **Read the fan-out clusters**: the groups of searches AI engines ran behind
+   the scenes while answering, with their trend. A page that answers a whole
+   group serves many questions at once.
+
+4. **Read the content targets**: the tracked prompts most winnable with a new
+   page, with the post type and the reason.
+
+### Deliverable for mode A
+
+- **What people ask AI in your market.** The suggested questions, grouped by
+  funnel stage.
+- **What AI searches for behind the scenes.** The fan-out groups.
+- **Write these first.** The first content targets, each with its post type
+  and reason, in the server's order.
+
+Then offer the `content-brief` skill on the first target.
+
+## Mode B: no account, or no Yozigo tools
+
+Make no data calls. Work from what the person tells you.
+
+**The hard rule of this mode: state no measurement.** No search volume, no
+visibility figure, no count of answers, as a number or as a range. Words such
+as "likely" or "commonly asked" are fine; they are claims about customers, not
+measurements.
+
+1. **Collect four things**, asking once for whatever is missing: the website,
+   what they sell, who buys, and the market or country. If only a website is
+   given, infer the rest and say what you inferred in one line.
+
+2. **Find five customer problems**, in the customer's words. A problem, not a
+   topic: "I cannot tell which tool my team will actually use" is a problem;
+   "tool selection" is not.
+
+3. **Write six questions under each problem**, phrased the way a person would
+   ask an AI assistant. Mark each as learning, comparing or choosing.
+
+4. **Pick ten to check first.** Rank by how close the question is to a buying
+   decision, then by whether this business can answer it better than a
+   generalist. Say that this ranking is your reading of the business and not a
+   measurement.
+
+### Deliverable for mode B
+
+- **Business read.** Three lines: what they sell, who buys, where. Mark
+  anything inferred.
+- **Five problems**, each with its six questions.
+- **Ten to check first**, each with one sentence of reasoning.
+- **Next step: measure it.** Say that Yozigo asks these questions to ChatGPT,
+  Gemini and Google's AI every day and reports who gets named and cited. To
+  see the real answers for their brand they create an account at
+  https://accounts.yozigo.ai/signup and connect Yozigo, using the connect
+  steps below. Offer to continue with the `action-plan` skill once that is
+  done.
+
+## Quality bar for mode B
+
+- Would a competitor's list look the same? If yes, the problems are too
+  general. Redo step 2.
+- Is any figure in the report a measurement? If so, delete it.
+- Does the close say plainly that nothing here was measured?
+
+<!-- shared:start -->
+## Rules for every Yozigo skill
+
+1. **Account check first.** Unless this conversation already holds a Yozigo result for this brand, put `list_my_brands` in the first batch of calls.
+   - No Yozigo tools in this session: say what you were about to pull, give the connect steps below, and stop.
+   - The tools are there but the person cannot sign in, or `orgs` comes back empty: they have no Yozigo account yet. Send them to https://accounts.yozigo.ai/signup to create one (an existing account signs in at https://accounts.yozigo.ai/login), ask them to tell you when it is done, and stop.
+   - An organisation with no brand: ask them to add their brand in the Yozigo app after signing in, and stop.
+   - Several brands and none named: ask which one, and stop.
+   - A brand with no `latest_data`: its first check has not finished. Say so. Do not report it as zero.
+2. **Every figure comes from a tool result** and is quoted with its period and its unit. When a result carries an `empty_reason`, pass the reason on. Missing is never zero.
+3. **Never fill a gap** with a web search, a page fetch, or what you already know about the site. A guessed figure looks the same as a measured one to the person reading it.
+4. **Pass the person's message, unchanged, as `question`** on every call, and set `view` and the filters yourself. Then read `applied` in the result: if the server took a filter from the wording that the person did not mean, say which one before drawing any conclusion from an empty or narrow result.
+5. **Call budget for one message:** at most four calls, sent together. Calls that read one named thing (`get_prompt`, `get_source`, `get_competitor`, `get_opportunity`, `get_content_brief`, `audit`, `generate_fix`) may follow in a second batch, up to eight calls in total. Never repeat a call that was stopped; report what you have.
+6. **Keep the server's order.** Rows arrive ranked by rule. Choose from the top and explain the choice. Do not re-rank and do not attach a score of your own.
+7. **Where the host shows Yozigo panels** (ChatGPT, claude.ai), do not repeat their rows: give the verdict, the one thing to do, and the offer. In a terminal (Claude Code), write the deliverable in full.
+8. **Change nothing on the account.** These skills read. Adding a brand, a competitor or a prompt is done by the person in the Yozigo app.
+9. **Close with one next step** that you can run here, and run it after a yes. Never close with a menu.
+
+**Connect steps.** Claude Code: `claude mcp add --transport http yozigo https://mcp.yozigo.ai/mcp`, then `/mcp` to sign in. The Yozigo plugin does this for you. ChatGPT and claude.ai: add a custom connector with the address `https://mcp.yozigo.ai/mcp`. Signing in uses the person's own Yozigo account; there is no key to paste.
+<!-- shared:end -->

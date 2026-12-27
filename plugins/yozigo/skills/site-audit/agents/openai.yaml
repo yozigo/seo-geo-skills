@@ -1,0 +1,12 @@
+interface:
+  display_name: "Site Audit for AI"
+  short_description: "Check whether AI engines can read and quote your key pages."
+  brand_color: "#1B73E8"
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "yozigo"
+      description: "Yozigo connector: measured visibility in AI answers, cited sources, competitors, Google keywords and page audits. Signs in with the person's own Yozigo account."
+      transport: "streamable_http"
+      url: "https://mcp.yozigo.ai/mcp"

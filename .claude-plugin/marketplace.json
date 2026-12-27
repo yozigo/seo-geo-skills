@@ -1,0 +1,15 @@
+{
+  "name": "yozigo",
+  "description": "Yozigo plugins for Claude Code: measured visibility in AI answers and the skills to act on it.",
+  "owner": {
+    "name": "Yozigo",
+    "url": "https://yozigo.ai"
+  },
+  "plugins": [
+    {
+      "name": "yozigo",
+      "source": "./plugins/yozigo",
+      "description": "AI search strategist powered by Yozigo: visibility in AI answers, competitors, cited sources, keywords, content briefs and page audits."
+    }
+  ]
+}

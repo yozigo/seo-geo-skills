@@ -1,0 +1,157 @@
+import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const plugin = join(root, "plugins", "yozigo");
+const skillsDir = join(plugin, "skills");
+const check = process.argv.includes("--check");
+
+const MCP_URL = "https://mcp.yozigo.ai/mcp";
+const BRAND_COLOR = "#1B73E8";
+const START = "<!-- shared:start -->";
+const END = "<!-- shared:end -->";
+
+const display = {
+  "action-plan": ["AI Visibility Action Plan", "See where your brand stands in AI answers and the one thing to do next."],
+  "setup": ["Yozigo Setup", "Check your Yozigo account and see what is being tracked."],
+  "ai-visibility": ["AI Visibility", "See how often ChatGPT, Gemini and Google's AI name your brand, and what they said."],
+  "competitor-analysis": ["Competitor Analysis", "Find where a competitor beats you in AI answers and on Google."],
+  "content-brief": ["Content Brief", "A brief built from what AI searches for and cites on one question."],
+  "site-audit": ["Site Audit for AI", "Check whether AI engines can read and quote your key pages."],
+  "keyword-research": ["Keyword Research", "Keywords with volume and difficulty, each tied to a question people ask AI."],
+  "content-demand-finder": ["Content Demand Finder", "Find what your customers ask AI and what to write for it."],
+  "whats-changed": ["What Changed", "What moved in your AI visibility, and whether the change is real."],
+  "foundations": ["Yozigo Foundations", "How to read Yozigo figures and which skill fits a goal."],
+};
+
+const tools = JSON.parse(readFileSync(join(plugin, "tools.json"), "utf8"));
+const shared = readFileSync(join(root, "shared", "rules.md"), "utf8").trim();
+const problems = [];
+const stale = [];
+
+function put(path, content) {
+  const current = existsSync(path) ? readFileSync(path, "utf8") : null;
+  if (current === content) return;
+  if (check) stale.push(path.replace(root + "/", ""));
+  else writeFileSync(path, content);
+}
+
+function frontmatter(text, file) {
+  const m = text.match(/^---\n([\s\S]*?)\n---\n/);
+  if (!m) {
+    problems.push(`${file}: no frontmatter`);
+    return {};
+  }
+  const name = (m[1].match(/^name:\s*(.+)$/m) || [])[1];
+  const hasDescription = /^description:/m.test(m[1]);
+  return { name: name && name.trim(), hasDescription };
+}
+
+function checkCalls(text, file) {
+  const body = text.split(START)[0];
+  const known = Object.keys(tools.tools);
+  for (const m of body.matchAll(/`([a-z_]+)(?: view=([a-z_]+))?[^`]*`/g)) {
+    const [, tool, view] = m;
+    if (!known.includes(tool)) continue;
+    if (tools.writes.includes(tool)) problems.push(`${file}: names the writing tool ${tool}`);
+    if (view && !tools.tools[tool].views.includes(view)) problems.push(`${file}: ${tool} has no view ${view}`);
+  }
+  for (const m of body.matchAll(/`([a-z]+_[a-z_]+) view=/g)) {
+    if (!known.includes(m[1])) problems.push(`${file}: unknown tool ${m[1]}`);
+  }
+}
+
+function firstBatches(text, file) {
+  const body = text.split(START)[0];
+  const lines = body.split("\n");
+  let count = 0;
+  let inList = false;
+  for (const line of lines) {
+    const item = line.match(/^\s+- `([a-z_]+)/);
+    if (item && Object.keys(tools.tools).includes(item[1])) {
+      inList = true;
+      count += 1;
+      continue;
+    }
+    if (inList && line.trim() !== "" && !/^\s{5,}/.test(line)) {
+      if (count > 5) problems.push(`${file}: a batch lists ${count} calls`);
+      count = 0;
+      inList = false;
+    }
+  }
+}
+
+for (const name of readdirSync(skillsDir).sort()) {
+  const file = join(skillsDir, name, "SKILL.md");
+  if (!existsSync(file)) {
+    problems.push(`${name}: no SKILL.md`);
+    continue;
+  }
+  const rel = `skills/${name}/SKILL.md`;
+  let text = readFileSync(file, "utf8");
+  const fm = frontmatter(text, rel);
+  if (fm.name !== name) problems.push(`${rel}: name "${fm.name}" does not match its folder`);
+  if (!fm.hasDescription) problems.push(`${rel}: no description`);
+  if (!display[name]) problems.push(`${rel}: no display name in scripts/build.mjs`);
+
+  const a = text.indexOf(START);
+  const b = text.indexOf(END);
+  if (a < 0 || b < a) {
+    problems.push(`${rel}: shared block markers missing`);
+  } else {
+    text = `${text.slice(0, a)}${START}\n${shared}\n${text.slice(b)}`;
+    put(file, text);
+  }
+  checkCalls(text, rel);
+  firstBatches(text, rel);
+
+  if (display[name]) {
+    const [title, short] = display[name];
+    put(
+      join(skillsDir, name, "agents", "openai.yaml"),
+      [
+        "interface:",
+        `  display_name: "${title}"`,
+        `  short_description: "${short}"`,
+        `  brand_color: "${BRAND_COLOR}"`,
+        "",
+        "dependencies:",
+        "  tools:",
+        '    - type: "mcp"',
+        '      value: "yozigo"',
+        '      description: "Yozigo connector: measured visibility in AI answers, cited sources, competitors, Google keywords and page audits. Signs in with the person\'s own Yozigo account."',
+        '      transport: "streamable_http"',
+        `      url: "${MCP_URL}"`,
+        "",
+      ].join("\n"),
+    );
+  }
+}
+
+const agent = readFileSync(join(plugin, "agents", "geo-strategist.md"), "utf8");
+checkCalls(agent.replace(/`track_prompts`/g, ""), "agents/geo-strategist.md");
+
+const index = [
+  "# Yozigo tool index",
+  "",
+  "Written by `node scripts/build.mjs` from `plugins/yozigo/tools.json`. Do not edit by hand.",
+  "",
+  `${tools.source}.`,
+  "",
+  "Tools that read one named thing, and so may follow in a second batch: " + tools.reads_one_item.map((t) => `\`${t}\``).join(", ") + ".",
+  "",
+  "| Tool | What it returns | Views |",
+  "| --- | --- | --- |",
+  ...Object.entries(tools.tools).map(([name, t]) => `| \`${name}\` | ${t.about} | ${t.views.length ? t.views.map((v) => `\`${v}\``).join(", ") : "none"} |`),
+  "",
+].join("\n");
+put(join(skillsDir, "foundations", "references", "tool-index.md"), index);
+
+const mcp = JSON.parse(readFileSync(join(plugin, ".mcp.json"), "utf8"));
+if (mcp.mcpServers?.yozigo?.url !== MCP_URL) problems.push(".mcp.json: the yozigo server address is not " + MCP_URL);
+
+for (const p of problems) console.error("problem: " + p);
+for (const s of stale) console.error("stale: " + s + " (run node scripts/build.mjs)");
+if (problems.length || stale.length) process.exit(1);
+console.log(check ? "check passed" : "built");

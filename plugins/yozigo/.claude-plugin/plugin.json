@@ -1,0 +1,12 @@
+{
+  "name": "yozigo",
+  "displayName": "Yozigo",
+  "description": "Turns Claude into an AI search strategist backed by Yozigo's measurements: how often ChatGPT, Gemini and Google's AI name your brand, who they name instead, which sites they cite, and what to do next.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Yozigo",
+    "url": "https://yozigo.ai"
+  },
+  "homepage": "https://yozigo.ai/mcp",
+  "keywords": ["geo", "aeo", "ai-search", "ai-visibility", "seo", "content-strategy", "yozigo"]
+}

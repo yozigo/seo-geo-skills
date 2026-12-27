@@ -1,0 +1,12 @@
+interface:
+  display_name: "Content Demand Finder"
+  short_description: "Find what your customers ask AI and what to write for it."
+  brand_color: "#1B73E8"
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "yozigo"
+      description: "Yozigo connector: measured visibility in AI answers, cited sources, competitors, Google keywords and page audits. Signs in with the person's own Yozigo account."
+      transport: "streamable_http"
+      url: "https://mcp.yozigo.ai/mcp"

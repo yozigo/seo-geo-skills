@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "yozigo": {
+      "type": "http",
+      "url": "https://mcp.yozigo.ai/mcp"
+    }
+  }
+}

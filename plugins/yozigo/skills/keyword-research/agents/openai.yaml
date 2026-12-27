@@ -1,0 +1,12 @@
+interface:
+  display_name: "Keyword Research"
+  short_description: "Keywords with volume and difficulty, each tied to a question people ask AI."
+  brand_color: "#1B73E8"
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "yozigo"
+      description: "Yozigo connector: measured visibility in AI answers, cited sources, competitors, Google keywords and page audits. Signs in with the person's own Yozigo account."
+      transport: "streamable_http"
+      url: "https://mcp.yozigo.ai/mcp"

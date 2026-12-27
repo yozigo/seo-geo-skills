@@ -1,0 +1,95 @@
+{
+  "source": "Tool definitions served by https://mcp.yozigo.ai/mcp, read on 2026-12-27",
+  "reads_one_item": ["get_prompt", "get_source", "get_competitor", "get_opportunity", "get_content_brief", "audit", "generate_fix"],
+  "writes": ["track_prompts"],
+  "tools": {
+    "list_my_brands": {
+      "about": "The organisations and brands the person can read, with plan and role. The account check.",
+      "views": ["brands", "portfolio"]
+    },
+    "get_brand_context": {
+      "about": "What the brand is and what its account covers.",
+      "views": ["profile", "writer", "plan", "freshness", "coverage"]
+    },
+    "get_visibility": {
+      "about": "How often AI engines name the brand.",
+      "views": ["overview", "engines", "position", "regions", "trend", "shopping"]
+    },
+    "get_prompts": {
+      "about": "The tracked questions and how the brand does on each.",
+      "views": ["performance", "list", "by_topic", "movers", "improve", "content_targets", "answers"]
+    },
+    "get_prompt": {
+      "about": "One question in depth: what each engine answered, cited and searched for.",
+      "views": ["detail", "answers", "trend", "fanout"]
+    },
+    "get_competitors": {
+      "about": "The brand against its tracked competitors in AI answers.",
+      "views": ["landscape", "matrix", "by_engine", "suggested"]
+    },
+    "get_competitor": {
+      "about": "One rival against the brand: the prompts it wins and the sites behind them.",
+      "views": ["profile", "gap"]
+    },
+    "get_sources": {
+      "about": "The websites and pages AI engines cite for the brand's questions.",
+      "views": ["domains", "pages", "my_pages", "movers", "by_type", "by_engine", "by_country", "placements", "my_placements"]
+    },
+    "get_source": {
+      "about": "One cited website or page: which questions and engines cite it.",
+      "views": ["detail", "trend"]
+    },
+    "get_perception": {
+      "about": "What AI engines say about the brand, and the tone.",
+      "views": ["claims", "sentiment"]
+    },
+    "get_opportunities": {
+      "about": "Yozigo's ranked actions and growth levers.",
+      "views": ["list", "growth_plan"]
+    },
+    "get_opportunity": {
+      "about": "One action in full: reason, evidence, steps, drafts, contacts.",
+      "views": ["detail"]
+    },
+    "get_content_brief": {
+      "about": "The evidence for a page that would win one tracked question.",
+      "views": ["brief"]
+    },
+    "get_demand": {
+      "about": "What people ask AI in the brand's market, and the searches AI runs behind the scenes.",
+      "views": ["suggested", "clusters", "fanout", "health", "fanout_clusters", "recommend"]
+    },
+    "get_seo": {
+      "about": "Google organic search from monthly snapshots.",
+      "views": ["keywords", "content_keywords", "competitor_keywords", "keyword_gap", "scorecard", "top_pages"]
+    },
+    "get_backlinks": {
+      "about": "Backlinks, joined with whether AI cites the linking site.",
+      "views": ["ai_cited", "gap", "backlink_gap"]
+    },
+    "get_ai_traffic": {
+      "about": "Which AI crawlers reach the site and whether robots.txt lets them in.",
+      "views": ["crawlers"]
+    },
+    "audit": {
+      "about": "Scores one public page for how well AI engines can read, trust and quote it.",
+      "views": ["live", "ai_access", "compare", "draft"]
+    },
+    "generate_fix": {
+      "about": "Ready-to-paste files: llms.txt, robots.txt rules, schema.",
+      "views": ["llms_txt", "robots", "schema"]
+    },
+    "get_whats_changed": {
+      "about": "One-call briefing for a period against the one before it.",
+      "views": ["digest", "around"]
+    },
+    "explain": {
+      "about": "Explains a Yozigo metric or term.",
+      "views": []
+    },
+    "track_prompts": {
+      "about": "Adds prompts to tracking after a preview and a confirmation. Not used by these skills.",
+      "views": []
+    }
+  }
+}

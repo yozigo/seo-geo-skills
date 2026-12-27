@@ -1,0 +1,95 @@
+# Yozigo skills
+
+Skills and a Claude Code plugin for [Yozigo](https://yozigo.ai). They let an AI
+assistant read Yozigo's measurements and act on them: how often ChatGPT, Gemini
+and Google's AI name your brand, who they name instead, which websites they
+cite, what to write, and what to fix.
+
+The skills are plain [agent skills](https://agentskills.io): one folder per
+skill with a `SKILL.md`. The same files run in Claude Code, ChatGPT and Codex.
+
+## What you need
+
+A Yozigo account with a brand set up. Create one at
+https://accounts.yozigo.ai/signup. If you run a skill without an account, it
+tells you so and stops; it does not guess.
+
+One skill, `content-demand-finder`, also works with no account. In that mode it
+reasons from your business description and states no figures.
+
+## Install
+
+### Claude Code
+
+```
+/plugin marketplace add <owner>/yozigo-skills
+/plugin install yozigo
+```
+
+Restart Claude Code. The plugin connects the Yozigo connector for you; the
+first call opens your browser to sign in with your Yozigo account. Check the
+connection with `/mcp`.
+
+To try it from a local copy of this repository:
+
+```
+claude plugin marketplace add /path/to/yozigo-skills
+claude plugin install yozigo@yozigo
+```
+
+### ChatGPT and Codex
+
+Copy the skill folders into your skills directory:
+
+```
+git clone https://github.com/<owner>/yozigo-skills
+cp -R yozigo-skills/plugins/yozigo/skills/* ~/.agents/skills/
+```
+
+Then add the Yozigo connector as a custom connector with the address
+`https://mcp.yozigo.ai/mcp`. Each skill ships an `agents/openai.yaml` that
+names this dependency.
+
+## Skills
+
+| Command | What it does | Needs an account |
+| --- | --- | --- |
+| `/yozigo:action-plan <website>` | Start here. Where you stand in AI answers and the one thing to do next | yes |
+| `/yozigo:setup <website>` | Checks your account and shows what is being tracked | tells you how to create one |
+| `/yozigo:ai-visibility` | Visibility per AI engine, the questions you are missing from, and what AI said | yes |
+| `/yozigo:competitor-analysis [competitor]` | You against tracked competitors in AI answers and on Google | yes |
+| `/yozigo:content-brief <question>` | A brief built from what AI searches for and cites | yes |
+| `/yozigo:site-audit <website>` | Whether AI can read your key pages, with ranked fixes | yes |
+| `/yozigo:keyword-research [topic]` | Keywords with volume and difficulty, tied to AI questions | yes |
+| `/yozigo:content-demand-finder <website>` | What customers ask AI, and what to write | no |
+| `/yozigo:whats-changed` | What moved this week and whether it is real | yes |
+| `/yozigo:foundations` | Shared rules and the map from a goal to a skill | no |
+
+There is also a `geo-strategist` agent in Claude Code for a full review in one
+report.
+
+## What the skills will not do
+
+- State a figure that a Yozigo result does not hold.
+- Replace missing data with a web search or a guess.
+- Change anything on your account. They read; you make changes in the Yozigo
+  app.
+
+## Known limits in this version
+
+- Keyword research covers the keywords stored for your brand and your tracked
+  competitors. It does not look up a new seed keyword.
+- Competitor analysis covers competitors you track in Yozigo.
+- Site audit scores up to four pages per run and does not measure loading
+  speed.
+- Account creation and brand setup happen in the Yozigo app, not in the chat.
+
+## For maintainers
+
+`shared/rules.md` is the one copy of the rules every skill carries.
+`plugins/yozigo/tools.json` lists the connector's tools and views.
+
+```
+node scripts/build.mjs          # copy the shared rules into each skill, write the tool index and the ChatGPT metadata
+node scripts/build.mjs --check  # fail if anything is stale, or a skill names a tool or view that does not exist
+```
