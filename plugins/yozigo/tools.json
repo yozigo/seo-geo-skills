@@ -1,5 +1,5 @@
 {
-  "source": "Tool definitions served by https://mcp.yozigo.ai/mcp, read on 2026-12-27",
+  "source": "Tool definitions served by https://mcp.yozigo.ai/mcp, read on 2026-12-27, plus the views keyword_ideas, site_lookup, audit site and audit speed from the backend branch feature/mcp-research-tools",
   "reads_one_item": ["get_prompt", "get_source", "get_competitor", "get_opportunity", "get_content_brief", "audit", "generate_fix"],
   "writes": ["track_prompts"],
   "tools": {
@@ -60,8 +60,8 @@
       "views": ["suggested", "clusters", "fanout", "health", "fanout_clusters", "recommend"]
     },
     "get_seo": {
-      "about": "Google organic search from monthly snapshots.",
-      "views": ["keywords", "content_keywords", "competitor_keywords", "keyword_gap", "scorecard", "top_pages"]
+      "about": "Google organic search: the brand's monthly snapshots, plus keyword ideas for any seed and a lookup of any website, fetched once inside the brand's research allowance.",
+      "views": ["keywords", "content_keywords", "competitor_keywords", "keyword_gap", "scorecard", "top_pages", "keyword_ideas", "site_lookup"]
     },
     "get_backlinks": {
       "about": "Backlinks, joined with whether AI cites the linking site.",
@@ -72,8 +72,8 @@
       "views": ["crawlers"]
     },
     "audit": {
-      "about": "Scores one public page for how well AI engines can read, trust and quote it.",
-      "views": ["live", "ai_access", "compare", "draft"]
+      "about": "Scores one public page for how well AI engines can read, trust and quote it; also the stored findings across the brand's pages, and measured page speed.",
+      "views": ["live", "ai_access", "compare", "draft", "site", "speed"]
     },
     "generate_fix": {
       "about": "Ready-to-paste files: llms.txt, robots.txt rules, schema.",

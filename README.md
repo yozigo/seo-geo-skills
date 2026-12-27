@@ -59,10 +59,10 @@ Then add the connector at `https://mcp.yozigo.ai/mcp`.
 | `/yozigo:action-plan <website>` | Start here. Where you stand in AI answers and the one thing to do next | yes |
 | `/yozigo:setup <website>` | Checks your account and shows what is being tracked | tells you how to create one |
 | `/yozigo:ai-visibility` | Visibility per AI engine, the questions you are missing from, and what AI said | yes |
-| `/yozigo:competitor-analysis [competitor]` | You against tracked competitors in AI answers and on Google | yes |
+| `/yozigo:competitor-analysis [competitor]` | You against tracked competitors in AI answers and on Google, or any website's standing on Google | yes |
 | `/yozigo:content-brief <question>` | A brief built from what AI searches for and cites | yes |
-| `/yozigo:site-audit <website>` | Whether AI can read your key pages, with ranked fixes | yes |
-| `/yozigo:keyword-research [topic]` | Keywords with volume and difficulty, tied to AI questions | yes |
+| `/yozigo:site-audit <website>` | Whether AI can read your key pages, how fast the homepage loads, with ranked fixes | yes |
+| `/yozigo:keyword-research [seed keyword]` | Keywords with volume and difficulty, tied to AI questions, or ideas for any seed keyword | yes |
 | `/yozigo:content-demand-finder <website>` | What customers ask AI, and what to write | no |
 | `/yozigo:whats-changed` | What moved this week and whether it is real | yes |
 | `/yozigo:foundations` | Shared rules and the map from a goal to a skill | no |
@@ -79,11 +79,15 @@ report.
 
 ## Known limits in this version
 
-- Keyword research covers the keywords stored for your brand and your tracked
-  competitors. It does not look up a new seed keyword.
-- Competitor analysis covers competitors you track in Yozigo.
-- Site audit scores up to three pages per run and does not measure loading
-  speed.
+- New research data has an allowance per brand. Keyword ideas for a new seed
+  and the Google lookup of a new website are fetched once and kept. When a
+  brand's allowance is used up, the skills say so and answer from the data
+  Yozigo already holds.
+- Competitor analysis in AI answers covers competitors you track in Yozigo.
+  Any other website can be looked up on Google only.
+- Site audit scores two pages per run and measures the speed of one. It is
+  not a crawl of the whole site. A site-wide summary exists only for pages
+  already audited in the Yozigo app.
 - Account creation and brand setup happen in the Yozigo app, not in the chat.
 
 ## For maintainers
