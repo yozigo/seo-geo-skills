@@ -22,7 +22,7 @@ reasons from your business description and states no figures.
 ### Claude Code
 
 ```
-/plugin marketplace add <owner>/yozigo-skills
+/plugin marketplace add yozigo/yozigo-skills
 /plugin install yozigo
 ```
 
@@ -46,7 +46,7 @@ names the connector it depends on.
 ### Codex and other agents
 
 ```
-git clone https://github.com/<owner>/yozigo-skills
+git clone https://github.com/yozigo/yozigo-skills
 cp -R yozigo-skills/plugins/yozigo/skills/* ~/.agents/skills/
 ```
 
@@ -95,3 +95,7 @@ report.
 node scripts/build.mjs          # copy the shared rules into each skill, write the tool index and the ChatGPT metadata
 node scripts/build.mjs --check  # fail if anything is stale, or a skill names a tool or view that does not exist
 ```
+
+## Licence
+
+MIT. Copyright (c) 2026 Yozigo AI Labs. See [LICENSE](LICENSE).
