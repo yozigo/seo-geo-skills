@@ -52,6 +52,28 @@ allowed-tools:
   - mcp__yozigo__get_whats_changed
   - mcp__yozigo__explain
   - mcp__yozigo__research
+  - mcp__claude_ai_Yozigo__list_my_brands
+  - mcp__claude_ai_Yozigo__get_brand_context
+  - mcp__claude_ai_Yozigo__get_visibility
+  - mcp__claude_ai_Yozigo__get_prompts
+  - mcp__claude_ai_Yozigo__get_prompt
+  - mcp__claude_ai_Yozigo__get_competitors
+  - mcp__claude_ai_Yozigo__get_competitor
+  - mcp__claude_ai_Yozigo__get_sources
+  - mcp__claude_ai_Yozigo__get_source
+  - mcp__claude_ai_Yozigo__get_perception
+  - mcp__claude_ai_Yozigo__get_opportunities
+  - mcp__claude_ai_Yozigo__get_opportunity
+  - mcp__claude_ai_Yozigo__get_content_brief
+  - mcp__claude_ai_Yozigo__get_demand
+  - mcp__claude_ai_Yozigo__get_seo
+  - mcp__claude_ai_Yozigo__get_backlinks
+  - mcp__claude_ai_Yozigo__get_ai_traffic
+  - mcp__claude_ai_Yozigo__audit
+  - mcp__claude_ai_Yozigo__generate_fix
+  - mcp__claude_ai_Yozigo__get_whats_changed
+  - mcp__claude_ai_Yozigo__explain
+  - mcp__claude_ai_Yozigo__research
 ---
 
 # What changed

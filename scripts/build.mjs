@@ -49,8 +49,9 @@ function frontmatter(text, file) {
 }
 
 // Claude Code names a plugin's connector tools mcp__plugin_<plugin>_<server>__<tool>,
-// and mcp__<server>__<tool> when the person added the server by hand.
-const TOOL_PREFIXES = ["mcp__plugin_yozigo_yozigo__", "mcp__yozigo__"];
+// mcp__<server>__<tool> when the person added the server by hand, and
+// mcp__claude_ai_Yozigo__<tool> when it comes from their claude.ai connectors.
+const TOOL_PREFIXES = ["mcp__plugin_yozigo_yozigo__", "mcp__yozigo__", "mcp__claude_ai_Yozigo__"];
 
 // allowedTools writes the skill's allowed-tools list, so that Claude Code runs
 // the connector's calls without a permission prompt while the skill is active.
