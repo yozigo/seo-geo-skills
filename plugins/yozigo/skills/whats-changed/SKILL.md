@@ -22,7 +22,7 @@ before. A period the person named goes in `window`.
 
 1. **One batch of two calls:**
    - `list_my_brands`
-   - `get_whats_changed view=digest` with the brand and `detail=full`
+   - `get_whats_changed view=digest` with the brand and `limit=30`
 
    If the person gave the date something went live, send
    `get_whats_changed view=around` with `date` as YYYY-MM-DD in place of the
@@ -40,7 +40,8 @@ before. A period the person named goes in `window`.
    `visibility_pct_prev` and `visibility_change_pts`, `sentiment_score`
    against `sentiment_score_prev`, `avg_position` against `avg_position_prev`,
    `prompts_gained` and `prompts_lost`. `verdict`, an object beside `totals`,
-   compares the brand with the median of its tracked competitors.
+   gives `direction` (up, down or flat, as the server judges it) and compares
+   the brand with the median of its tracked competitors.
 
 4. **Read what moved** in the rows. Each row has a `kind`: a prompt, a
    competitor or a source. They come grouped in that order, biggest move
@@ -48,10 +49,12 @@ before. A period the person named goes in `window`.
 
 ## Deliverable
 
-- **In one line.** Up, down or flat, by how many points, for which dates,
-  against the period of equal length before it.
+- **In one line.** The direction the verdict gives, by how many points, for
+  which dates, against the period of equal length before it.
 - **Is it comparable.** The answers collected in each period, and what that
   means for the headline.
+- **Other figures.** Sentiment and average position, before and now; prompts
+  gained and lost; the brand against the competitor median.
 - **What moved.** Up to three prompts with before, after and change; the
   competitors that moved, with their change; the sources the digest lists.
   Say only what the rows state. They do not say that a competitor passed the
@@ -82,7 +85,7 @@ Then offer one step: reading what AI said on that prompt, which is
 ## Rules for every Yozigo skill
 
 1. **Account check first.** Unless this conversation already holds a Yozigo result for this brand, put `list_my_brands` in the first batch of calls.
-   - No Yozigo tools in this session: the person is not connected, or has no account yet. Say what you were about to pull, give the connect steps below with their sign-up line, and offer the `content-demand-finder` skill, which works without an account. Stop.
+   - No Yozigo tools in this session: the person is not connected, or has no account yet. Say in one line what Yozigo does (it measures how often AI engines name and cite a brand), say in the person's terms what you were about to look up, give the connect steps below with their sign-up line, and offer the `content-demand-finder` skill, which works without an account. Stop.
    - `list_my_brands` answers that no brand is set up, or `orgs` comes back empty: the account exists and has no brand yet. Pass on the address the result gives, or https://accounts.yozigo.ai/login, ask them to add their brand there, and stop.
    - The organisation of the brand in use carries `blocked`: its plan is inactive. Pass on what `blocked` says, address included, and stop.
    - The brand they named is not in the list: show the brands that are, and ask which to use. Stop.

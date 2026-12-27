@@ -29,7 +29,7 @@ reports page size; it does not measure loading speed. Say both in the report.
    - `get_seo view=top_pages`
    - `audit view=ai_access` with `domain`
 
-2. **Second batch, three calls**, each with `detail=full` so that every check
+2. **Second batch, three calls**, each with `limit=30` so that every check
    comes back:
    - `audit view=live` with `url` set to the homepage. Write the address the
      way the top pages result writes it (with or without `www`). With no top
@@ -48,7 +48,8 @@ reports page size; it does not measure loading speed. Say both in the report.
    audit for a short time, so the next message can fetch it.
 
 4. **Read access first.** In the `ai_access` result every row is one check and
-   says whether it passed. A failed check here comes before everything else,
+   says whether it passed. A check that passed and still carries an `issue`
+   is worth one line, with its `fix`. A failed check here comes before everything else,
    because a page AI cannot reach earns nothing. In the crawlers result read
    `totals.robots_blocked`, `totals.robots_not_mentioned` and the rows, one
    bot each. If `showing` says more bots exist than the rows hold, say "top N
@@ -65,9 +66,9 @@ reports page size; it does not measure loading speed. Say both in the report.
      the page checks and not the site checks. Report the page score.
    - A row whose `fix` is empty has no fix text. Say so; do not write one.
 
-6. **Look for the same failed check on every audited page.** It may sit in a
-   shared page template; that is a guess, so say it as one. Say how many of
-   the audited pages it hit. Do not extend that
+6. **Look for the same failed check on two or more audited pages.** It may sit
+   in a shared page template; that is a guess, so say it as one. Say how many
+   of the audited pages it hit. Do not extend that
    count to pages you did not audit.
 
 ## Deliverable
@@ -80,9 +81,9 @@ reports page size; it does not measure loading speed. Say both in the report.
   | Page | Score | Weakest category |
   | --- | --- | --- |
 
-- **On every page audited.** The failed checks that all audited pages share:
-  the check, points lost per page, what to change. Leave the section out when
-  there is none.
+- **On several pages.** The failed checks that two or more audited pages
+  share: the check, which pages, points lost per page, what to change. Leave
+  the section out when there is none.
 - **Page by page.** For each page, its first three rows in the server's
   order: the check, points lost, the issue, the fix.
 - **What was not checked.** How many pages were audited, anything still
@@ -95,7 +96,7 @@ Then offer one step, the first of these that applies:
 1. something is pending: fetch it;
 2. an access check failed: `generate_fix` with the view that matches it
    (`view=robots`, `view=llms_txt` or `view=schema`);
-3. otherwise: audit the next three top pages.
+3. otherwise: audit the next top pages, up to three, if any are left.
 
 ## What not to do
 
@@ -122,7 +123,7 @@ Then offer one step, the first of these that applies:
 ## Rules for every Yozigo skill
 
 1. **Account check first.** Unless this conversation already holds a Yozigo result for this brand, put `list_my_brands` in the first batch of calls.
-   - No Yozigo tools in this session: the person is not connected, or has no account yet. Say what you were about to pull, give the connect steps below with their sign-up line, and offer the `content-demand-finder` skill, which works without an account. Stop.
+   - No Yozigo tools in this session: the person is not connected, or has no account yet. Say in one line what Yozigo does (it measures how often AI engines name and cite a brand), say in the person's terms what you were about to look up, give the connect steps below with their sign-up line, and offer the `content-demand-finder` skill, which works without an account. Stop.
    - `list_my_brands` answers that no brand is set up, or `orgs` comes back empty: the account exists and has no brand yet. Pass on the address the result gives, or https://accounts.yozigo.ai/login, ask them to add their brand there, and stop.
    - The organisation of the brand in use carries `blocked`: its plan is inactive. Pass on what `blocked` says, address included, and stop.
    - The brand they named is not in the list: show the brands that are, and ask which to use. Stop.
