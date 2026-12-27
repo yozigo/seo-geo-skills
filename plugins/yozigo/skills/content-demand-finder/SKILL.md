@@ -40,8 +40,9 @@ skill that replaces the "stop" in rule 1.
    `queries`, `prompts` and `trend`. A page that answers a whole group serves
    many questions at once.
 
-4. **Read the content targets**: the tracked prompts most winnable with a new
-   page, with the post type and the reason.
+4. **Read the content targets**: the tracked prompts most winnable with
+   content, with the post type and the reason (`why`). The reason says
+   whether to write a new page or to improve a page AI already cites.
 
 ### Deliverable for mode A
 
@@ -49,8 +50,9 @@ skill that replaces the "stop" in rule 1.
   funnel stage, with the country each row states. Say how many there are in
   all, from `showing`.
 - **What AI searches for behind the scenes.** The fan-out groups.
-- **Write these first.** The first content targets, each with its post type
-  and reason, in the server's order.
+- **Work on these first.** The first content targets, each with its post type
+  and reason, in the server's order. Mark each as a new page or as a page to
+  improve, as its reason says.
 
 Then offer the `content-brief` skill on the first target.
 
@@ -116,7 +118,7 @@ measurements.
 4. **`question` is the skill's own sentence**, given under "Question to send", with the brand filled in, and the same on every call of one run. Do not put the person's message or the slash command there. The server reads filters out of that text: a skill's name becomes a topic filter, and an engine named in a topic becomes an engine filter. What the person did ask for goes into arguments you set yourself: `engines`, `region`, `window`, `topics`, `include`. For a call outside a skill's steps, such as the step after a yes, send what that call is for as one plain sentence. Then read `applied` and `notes` in each result: if the result was narrowed by a topic, engine, country or source the person did not ask for, say which one before any figure.
 5. **Call budget for one message:** at most four calls, sent together. Calls that read one named thing (`get_prompt`, `get_source`, `get_competitor`, `get_opportunity`, `get_content_brief`, `audit`, `generate_fix`) may follow in a second batch, up to eight calls in total; any other call past the fourth is not run. The connector's own instructions state the limit of four; it runs these one-item reads past it. A call that answers "not run" or "too many requests" is never repeated: report what you have. A call that answers `busy` did not run and may be sent once more.
 6. **Keep the server's order.** Rows arrive ranked by rule. Choose from the top and explain the choice. Do not re-rank and do not attach a score of your own.
-7. **How much to write.** Results end with a line starting "Shown to the user:" that asks for a reply of about two sentences, because a Yozigo panel shows the rows. In ChatGPT and claude.ai follow it for the rows a panel shows, and still write the parts of the deliverable that no panel shows: the verdict, the reasons, an outline. In a terminal (Claude Code) no panel is drawn: ignore that line and write the deliverable in full.
+7. **How much to write.** Results end with a line starting "Shown to the user:", and some carry a note, that ask for a reply of about two sentences because a Yozigo panel shows the rows. In ChatGPT and claude.ai follow it for the rows a panel shows, and still write the parts of the deliverable that no panel shows: the verdict, the reasons, an outline. In a terminal (Claude Code) no panel is drawn: ignore that line and that note, and write the deliverable in full.
 8. **Change nothing on the account.** These skills read. Adding a brand, a competitor or a prompt is done by the person in the Yozigo app.
 9. **Close with one next step** that you can run here, and run it after a yes. Never close with a menu. A step that names another Yozigo skill runs that skill if it is installed (in Claude Code, `/yozigo:<name>`); if it is not, make the call the result names for that step.
 
