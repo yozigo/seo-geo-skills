@@ -26,9 +26,8 @@ reasons from your business description and states no figures.
 /plugin install yozigo
 ```
 
-Restart Claude Code. The plugin connects the Yozigo connector for you; the
-first call opens your browser to sign in with your Yozigo account. Check the
-connection with `/mcp`.
+Restart Claude Code. The plugin adds the Yozigo connector. Run `/mcp`, choose
+`yozigo`, and sign in with your Yozigo account. There is no key to paste.
 
 To try it from a local copy of this repository:
 
@@ -37,18 +36,21 @@ claude plugin marketplace add /path/to/yozigo-skills
 claude plugin install yozigo@yozigo
 ```
 
-### ChatGPT and Codex
+### ChatGPT
 
-Copy the skill folders into your skills directory:
+Add Yozigo as a custom connector with the address `https://mcp.yozigo.ai/mcp`
+and sign in with your Yozigo account. Then add the skills you want from
+`plugins/yozigo/skills/`. Each skill folder ships an `agents/openai.yaml` that
+names the connector it depends on.
+
+### Codex and other agents
 
 ```
 git clone https://github.com/<owner>/yozigo-skills
 cp -R yozigo-skills/plugins/yozigo/skills/* ~/.agents/skills/
 ```
 
-Then add the Yozigo connector as a custom connector with the address
-`https://mcp.yozigo.ai/mcp`. Each skill ships an `agents/openai.yaml` that
-names this dependency.
+Then add the connector at `https://mcp.yozigo.ai/mcp`.
 
 ## Skills
 

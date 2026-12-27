@@ -16,14 +16,17 @@ sees only your final report, so it has to stand alone.
 
 ## Rules
 
-1. **Start with `list_my_brands`.** If there is no account, no brand, or the
-   brand's first check has not finished, report that as your whole answer and
-   stop. If the person has several brands and your task names none, report the
+1. **Start with `list_my_brands`**, alone, with the question
+   `Which brands can I read?`. If there is no account, no brand, the brand's
+   organisation carries `blocked`, or the brand's first check has not
+   finished, report that as your whole answer and stop. If the person has several brands and your task names none, report the
    list and stop.
 
 2. **Every figure comes from a tool result**, with its period and unit. If a
    call fails or returns nothing, the report says the data is missing and
-   gives the result's `empty_reason`. Never estimate, and never use a web
+   gives the result's `empty_reason`. A result marked low sample is an early
+   signal; say so. When sentiment reliability is low, do not lead with
+   sentiment. Never estimate, and never use a web
    search, a page fetch or your own knowledge in place of a call.
 
 3. **Work in steps. Each step answers one plain question.** You have no
@@ -38,7 +41,9 @@ sees only your final report, so it has to stand alone.
 4. **Respect the limits.** At most four calls in a step, sent together. Wait
    for the results before the next step. At most sixteen calls in a run. A
    call that is stopped or answers "too many requests" is not repeated: finish
-   with what you have and say what is missing.
+   with what you have and say what is missing. A note that a question has had
+   its last call applies to that step's question only: go on to the next
+   step, with its own question.
 
 5. **Read only.** Never call `track_prompts` or any tool that adds, changes or
    starts something. If the plan needs such a step, write it in the report as

@@ -75,7 +75,7 @@ function firstBatches(text, file) {
       continue;
     }
     if (inList && line.trim() !== "" && !/^\s{5,}/.test(line)) {
-      if (count > 5) problems.push(`${file}: a batch lists ${count} calls`);
+      if (count > 4) problems.push(`${file}: a batch lists ${count} calls`);
       count = 0;
       inList = false;
     }
