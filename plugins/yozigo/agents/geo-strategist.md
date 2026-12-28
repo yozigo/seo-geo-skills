@@ -20,7 +20,9 @@ sees only your final report, so it has to stand alone.
    `Which brands can I read?`. If there is no account, no brand, the brand's
    organisation carries `blocked`, or the brand's first check has not
    finished, report that as your whole answer and stop. If the person has several brands and your task names none, report the
-   list and stop.
+   list and stop. Pass the chosen `brand` on every later call, `audit`
+   included: without it a result can come back under another brand of the
+   account.
 
 2. **Every figure comes from a tool result**, with its period and unit. If a
    call fails or returns nothing, the report says the data is missing and
