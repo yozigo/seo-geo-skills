@@ -63,9 +63,15 @@ Skip a step your task does not need.
 | Step | Question it answers | Calls |
 | --- | --- | --- |
 | 1. Standing | Where does the brand stand, and is the data loaded? | `get_visibility view=overview`, `get_visibility view=engines`, `get_opportunities view=growth_plan`, `get_brand_context view=coverage` |
-| 2. Rivals | Who is named instead, and where do they lead on Google? | `get_competitors view=landscape`, `get_seo view=scorecard`, `get_seo view=keyword_gap`, then `get_competitor view=gap` for the leading rival |
+| 2. Rivals | Who is named instead, and where do they lead on Google? | `get_competitors view=landscape`, `get_seo view=scorecard`, then `get_competitor view=gap` for the leading rival and `get_seo view=keyword_gap` as described below the table |
 | 3. Content | Which questions and keywords have no page that wins them? | `get_prompts view=improve`, `get_prompts view=content_targets`, `get_seo view=content_keywords` |
 | 4. Site | Can AI engines reach and read the site? | `get_ai_traffic view=crawlers`, then `audit view=ai_access` and `audit view=live` on the homepage |
+
+For the keyword gap, pass `max_difficulty=45`, `limit=40`, and `competitors`
+set to the scorecard sites close to the brand's own business. Leave out a site
+with more than twenty times the `organic_keywords` of the middle competitor,
+and say so: its broad terms bury the ones the brand can win. If only large
+sites are tracked, send all.
 
 Stop early when the answer is clear. Ten ranked findings are worth more than
 forty.
