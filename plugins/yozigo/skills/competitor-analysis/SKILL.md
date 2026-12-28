@@ -86,11 +86,10 @@ empty or still literal, take both from the person's message.
 
 ## Steps
 
-1. **One batch of four calls.** Pass the brand on the last three.
+1. **One batch of three calls.** Pass the brand on the last two.
    - `list_my_brands`
    - `get_competitors view=landscape`
    - `get_seo view=scorecard`
-   - `get_seo view=keyword_gap`
 
 2. **Pick the rival to study.** The one the person named. If they named none,
    the first landscape row where `is_you` is false.
@@ -109,8 +108,8 @@ empty or still literal, take both from the person's message.
    can be a different set from the brands tracked in AI answers. Keep the two
    tables apart, and do not fill one from the other.
 
-5. **Read the keyword gap.** Rows are keywords a competitor ranks for and the
-   brand does not, with `search_volume`, `difficulty`, `cpc` and each
+5. **Read the keyword gap** (it comes with step 6). Rows are keywords a
+   competitor ranks for and the brand does not, with `search_volume`, `difficulty`, `cpc` and each
    competitor's position. This call returns the missing keywords only, so a
    zero for weaker or stronger in `totals.counts` does not mean there are
    none. Near misses come from the same view with `gap_type=weaker`, in a
@@ -120,7 +119,18 @@ empty or still literal, take both from the person's message.
    A rival that Yozigo does not track has no row in the landscape, the
    scorecard or the gap. Follow "Any website on Google" for it.
 
-6. **A second batch of two calls.**
+   Leave out a competitor's own name and any keyword that is not about what
+   the brand sells, and say how many you left out. Order the rest by what the
+   brand can win: low `difficulty` first among keywords with a real
+   `search_volume`. Name the country the result was read for.
+
+6. **A second batch of three calls.**
+   - `get_seo view=keyword_gap` with `max_difficulty=45`, `limit=40`, and
+     `competitors` set to the scorecard's competitor sites that are close to
+     the brand's own business. Leave out a site with more than twenty times
+     the `organic_keywords` of the middle competitor: a large general site
+     ranks for so many broad terms that they bury the winnable ones. Say
+     which site you left out. If only large sites are tracked, send all.
    - `get_competitor view=gap` with `competitor` set to the rival's name. It
      returns the prompts where AI names the rival and not the brand, the
      sites behind those answers, and in `totals.by_engine` the share of
