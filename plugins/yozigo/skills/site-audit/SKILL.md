@@ -147,7 +147,9 @@ more than fifty pages is covered in part: say how many pages were checked.
      sitemap, llms.txt, HTTPS).
 
    Rows come in the server's order: by how many pages a finding touches, then
-   by points lost. A page in `failed_pages` could not be read; it is in no
+   by points lost. A row's `issue` and `fix` are worded for the one page that
+   loses most on that check, so a length or a count in them belongs to that
+   page: quote them as an example and name the page. A page in `failed_pages` could not be read; it is in no
    score and no count. Pass on every note: that the sitemap lists more pages
    than were checked, that only the homepage was found, that the crawl ended
    early and why.
@@ -239,6 +241,9 @@ Then offer one step, the first of these that applies:
   report the homepage audit, access and speed, and say plainly that one page
   was audited. Offer `research view=site_issues`, which sums up the audits
   Yozigo already stores.
+- **The crawl answers `busy`.** Yozigo is crawling other sites right now. If
+  a call is left, send it once more; otherwise say so and offer to start the
+  crawl as the next step.
 - **The crawl answers that the account has reached its crawls for today.**
   Pass that on. When an older crawl comes back with it, report it with its
   date and say it is the last finished one.
