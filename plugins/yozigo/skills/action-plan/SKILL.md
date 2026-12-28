@@ -137,7 +137,10 @@ the first thing for them.
    If a note says some levers could not be checked, the list is partial and
    its first row may not be the top lever. Then look at the overview's
    `guide`: when it names a lever that is missing from the rows, lead with
-   that one, and say the plan came back partial.
+   that one, and say the plan came back partial. When `beat_competitor` is
+   missing from a partial list it was not checked, which is not the same as
+   not needed: send `get_competitor view=gap` in step 7 for the tracked rival
+   the overview shows furthest ahead, and treat the answer as that row.
 
 6. **Name the AI step in plain words.** For a lever not in this table,
    follow the row's `next_tool` and `next_args` as given.
@@ -177,9 +180,10 @@ the first thing for them.
      `act_on_opportunities`: its title and steps.
    - **Read one page: the brand's own near miss**, with the host's page reader
      (in Claude Code, WebFetch), in the same message as the calls above.
-     `your_page` can be a shortened trail and not an address; then open the
-     brand's blog or page list first to find it by its title. Ask for at most
-     150 words: the date it shows, its main headings, whether it has prices, a
+     Open `https://<domain>/sitemap.xml` just before it and ask for two
+     things: that page's address (`your_page` can be a shortened trail and not
+     an address), and every address that already covers the questions behind
+     steps two and three. Then open the page and ask for at most 150 words: the date it shows, its main headings, whether it has prices, a
      table and a verdict, and anything that contradicts itself or is out of
      date. Open no page of another site: what page one offers is in the titles
      of `top_results`. The `content-brief` skill reads the rivals' pages.
@@ -224,8 +228,12 @@ Short. A page, not a report.
   figure behind it; the effort; and whether it helps Google, AI answers or
   both. "Study where a rival wins" is not a step: "Write a comparison that
   answers '<question>', where AI names the rival in 174 of 174 answers and
-  never you" is. When two steps are about the same question or page, join
-  them and take the next row.
+  never you" is. When the brand already has a page on it, the step is to
+  improve that page, named with its address, and not to write another; say
+  "write" only when the site map showed none, or say it was not checked. When
+  two steps are about the same question or page, join
+  them and take the next row. An action its result marks as low urgency is
+  one of the three only when nothing else is left.
 - **What I checked.** One line naming the results, so the person can see the
   figures are theirs.
 

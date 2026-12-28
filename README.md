@@ -150,11 +150,11 @@ example.com".
 
 ## Known limits in this version
 
-- The content brief and the action plan open public web pages as they run: the
-  brief reads up to four (the pages to beat and your own), the action plan
-  reads your page that is closest to page one of Google. A site that blocks
-  readers is named as not read. In ChatGPT and claude.ai this needs web access
-  to be on.
+- The content brief and the action plan open public web pages as they run.
+  The brief reads your site map and up to five pages: the ones to beat and
+  your own. The action plan reads your site map and your page that is closest
+  to page one of Google. A site that blocks readers is named as not read. In
+  ChatGPT and claude.ai this needs web access to be on.
 - New research data has an allowance per account. Keyword ideas for a new
   seed, the Google lookup of a new website, its backlinks, its competitors
   and Google's results page for a search are fetched once and kept: the

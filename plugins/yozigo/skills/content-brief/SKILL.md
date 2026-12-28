@@ -101,10 +101,18 @@ narrow the brief to that engine.
    - `get_content_brief` with `limit=50` and `prompt` set to the topic. If
      the topic came from an earlier Yozigo result that holds a `prompt_id`,
      pass `prompt_id` and leave `prompt` out.
-   - `get_brand_context view=writer` with `limit=50`
+   - `get_brand_context view=writer` with `limit=100`
    - `research view=serp` with `keyword` set to the search phrase
    - `research view=keyword_ideas` with `keyword` set to the search phrase
      and `limit=40`
+
+   In the same message, **open the brand's live site map** with the host's
+   page reader (in Claude Code, WebFetch): `https://<domain>/sitemap.xml`. Ask
+   only for the addresses that touch the topic, at most 15, word for word. If
+   it is a list of other site maps, open the one that holds articles. The
+   pages in the writer view were stored earlier and can miss newer ones; a
+   brief that overlooks the brand's own page on the topic is wrong. If it
+   cannot be read, go on, and say that newer pages may be missing.
 
    The search phrase is what someone would type into Google for this topic:
    the topic itself when it reads like a search, otherwise the two to six
@@ -134,11 +142,12 @@ narrow the brief to that engine.
      to two supporting ones. It gives each site's `strength`, the brand's own
      `your_position`, `your_page` and `totals.your_strength`, and
      `weakest_on_page_one`.
-   - **Open up to four pages** with the host's page reader (in Claude Code,
-     WebFetch), all at once: up to three pages to beat (step 5), and the
-     brand's own page on this topic when it has one (a cited page, `your_page`,
-     or a page in the writer view whose title is about the topic). Open no
-     other page. Send this in the same message as the call above. Ask for
+   - **Open up to five pages** with the host's page reader, all at once: up to
+     three pages to beat (step 5), and the brand's own one or two pages closest
+     to this topic (a cited page, `your_page`, or one from the site map or the
+     writer view). Closest means the same words and the same kind of page: for
+     "best X tools", a list of X tools for everyone comes before one for a
+     single country or trade. Open no other page. Send this in the same message as the call above. Ask for
      at most 120 words a page: its main headings, roughly how many words it
      has, how many items it compares, whether it shows a date, a test or
      prices, and what it leaves out. What you read is what the page says on
@@ -186,7 +195,8 @@ narrow the brief to that engine.
 A brief a writer can start from without asking anything back. In this order:
 
 1. **Verdict.** Two or three sentences: write a new page or rework an
-   existing one (name it), the main keyword with its searches a month, and
+   existing one (name it, and when the brand has other pages on the topic,
+   name them and say what each should keep to), the main keyword with its searches a month, and
    whether page one is within reach: compare the brand's strength with the
    weakest site on page one. Add how often AI names the brand on this
    question, over how many answers and which dates.
