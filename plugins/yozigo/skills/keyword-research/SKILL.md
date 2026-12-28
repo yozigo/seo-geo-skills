@@ -136,9 +136,10 @@ Never fill a gap in either with estimates.
      exactly that, and do not call them ideas for the seed.
 
 3. **Choose the leading searches**, ten at most, for the check in step 4:
-   - Drop first: rows with `same_searches_as`, another company's own name or
-     tool ("semrush ai visibility toolkit"), and anything the brand does not
-     sell.
+   - Drop first: rows with `same_searches_as`; another company's own name or
+     tool ("semrush ai visibility toolkit"); anything the brand does not sell;
+     and phrases of six words or more with no `cpc`, which read like a
+     question typed into an AI tool and not like a Google search.
    - Take the seed itself, then five of the rows left, from the top,
      preferring the ones with low `difficulty` and low `page_one_strength`,
      and covering different pages rather than one phrase in five wordings.
@@ -203,16 +204,17 @@ and the seed's own searches a month and difficulty. Then:
 4. **The best eight, and why each one.** One line each: the search, its
    searches a month and difficulty, and the evidence from part 3, with the
    site named ("a site of strength 17 is on page one"). Start with the quick
-   wins, marked so: searches where a page of the brand is already at 4 to 20,
-   so improving that page comes before writing one.
+   wins, marked so: searches checked in step 4 where a page of the brand is
+   at 4 to 20, so improving that page comes before writing one.
 
 5. **Pages to build, in order.** Three to five pages. Group the keywords one
    page could serve: the same intent and the same thing being asked. For
    each: a letter, a working title, the kind of page (comparison, guide, free
-   tool, pricing page), its keywords, and their searches a month added up,
-   counting keywords that share their searches once. If the brand already
-   has a page there (`your_page`), say improve it rather than build. Say that
-   the grouping is yours and the figures are Yozigo's.
+   tool, pricing page), its main keyword with its searches a month, and its
+   other keywords. Do not add searches up: near-identical wordings are partly
+   the same people, and a sum overstates them. If the brand already has a
+   page there (`your_page`), say improve it rather than build. Say that the
+   grouping is yours and the figures are Yozigo's.
 
 6. **People comparing your competitors.** The searches from
    `totals.competitor_searches`, with searches a month, difficulty, and who
@@ -222,7 +224,8 @@ and the seed's own searches a month and difficulty. Then:
 
 7. **Skip for now.** Two to four rows people would be tempted by, each with
    the figure that rules it out: another company's name, a page one of strong
-   sites only, searches falling over the year.
+   sites only, searches falling over the year, a long phrase nobody pays to
+   advertise on.
 
 8. **Ask AI as well.** Up to five of the suggested questions worth tracking.
    The keyword beside a suggested question can fit it loosely: quote its
