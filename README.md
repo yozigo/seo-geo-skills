@@ -1,4 +1,4 @@
-# Yozigo skills
+# SEO and GEO skills by Yozigo
 
 Skills and a Claude Code plugin for [Yozigo](https://yozigo.ai). They let an AI
 assistant read Yozigo's measurements and act on them: how often ChatGPT, Gemini
@@ -22,7 +22,7 @@ reasons from your business description and states no figures.
 ### Claude Code
 
 ```
-/plugin marketplace add yozigo/yozigo-skills
+/plugin marketplace add yozigo/seo-geo-skills
 /plugin install yozigo
 ```
 
@@ -32,7 +32,7 @@ Restart Claude Code. The plugin adds the Yozigo connector. Run `/mcp`, choose
 To try it from a local copy of this repository:
 
 ```
-claude plugin marketplace add /path/to/yozigo-skills
+claude plugin marketplace add /path/to/seo-geo-skills
 claude plugin install yozigo@yozigo
 ```
 
@@ -46,8 +46,8 @@ names the connector it depends on.
 ### Codex and other agents
 
 ```
-git clone https://github.com/yozigo/yozigo-skills
-cp -R yozigo-skills/plugins/yozigo/skills/* ~/.agents/skills/
+git clone https://github.com/yozigo/seo-geo-skills
+cp -R seo-geo-skills/plugins/yozigo/skills/* ~/.agents/skills/
 ```
 
 Then add the connector at `https://mcp.yozigo.ai/mcp`.
