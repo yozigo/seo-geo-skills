@@ -103,34 +103,31 @@ more than fifty pages is covered in part: say how many pages were checked.
    - `research view=page_speed` with `domain`. Google takes ten to thirty
      seconds to load the page, so this call usually answers `running` too.
 
-   Both are sent first so that they are done by the time step 2 asks again.
-
-2. **Second batch, four calls:**
+2. **Second batch, two calls, at once**, without waiting for anything:
    - `audit view=ai_access` with `domain`
    - `audit view=live` with `url` set to the homepage and `limit=30`, so
      that every check comes back. Use `https://` and the brand's domain.
-   - `research view=site_crawl` again, unless step 1 returned the finished
-     crawl. If step 1 answered `running`, wait its `retry_after_seconds`
-     before you send this batch.
-   - `research view=page_speed` with the same `domain`, unless step 1
-     already returned figures or said that speed is not switched on.
 
    If the person gave one page URL, audit that page in place of the
    homepage, and measure the speed of that page: pass it as `url` on both
    speed calls.
 
-3. **One call is left, and it belongs to the crawl.** Do not write the report
-   while the crawl answers `running` and this call is unspent: the crawl is
-   the main part of the audit. Wait the `retry_after_seconds` of the newest
-   crawl answer (it is an estimate of when the crawl ends, up to a minute),
-   then send `research view=site_crawl` once more. Do not spend this call on
-   the homepage audit, the access check or the speed result. If the crawl is
-   still running after that, report how many pages are checked so far
+3. **Collect.** Wait the longest `retry_after_seconds` you were given, then
+   send again, in one batch and with the same arguments, every call that
+   answered `running`: the crawl, the speed, the access check, the homepage
+   audit. Do not send again a call that already returned its result, not even
+   for more detail or more rows.
+
+   One call is left after that, and it belongs to the crawl while the crawl is
+   still `running`: the crawl is the main part of the audit. Wait the
+   `retry_after_seconds` of the newest crawl answer (it is an estimate of when
+   the crawl ends, up to a minute) and send it once more. When the crawl is
+   already in, use the call for another part that is still `running`. If the
+   crawl is still running at the end, report how many pages are checked so far
    (`pages_done` of `pages_planned`), report nothing about the site's
    problems, and offer to fetch the result as the next step. The crawl keeps
    running, and its result is kept for a day. Anything else still pending
-   stays pending: an access check that answered `busy`, a speed result still
-   `running`.
+   stays pending: say so.
 
 4. **Read access first.** In the `ai_access` result every row is one check and
    says whether it passed. A check that passed and still carries an `issue`
@@ -284,7 +281,7 @@ Then offer one step, the first of these that applies:
 3. **Every figure comes from a tool result** and is quoted with its period and its unit. When a result carries an `empty_reason`, pass the reason on. Missing is never zero. When `notes` or `showing` say that rows were left out or that more exist, call the list partial.
 4. **Never fill a gap** with a web search, a page fetch, or what you already know about the site. A guessed figure looks the same as a measured one to the person reading it.
 5. **`question` is the skill's own sentence**, given under "Question to send", with the brand filled in, and the same on every call of one run. Do not put the person's message or the slash command there. The server reads filters out of that text: a skill's name becomes a topic filter, and an engine named in a topic becomes an engine filter. What the person did ask for goes into arguments you set yourself: `engines`, `region`, `window`, `topics`, `include`. For a call outside a skill's steps, such as the step after a yes, send what that call is for as one plain sentence. Then read `applied` and `notes` in each result: if the result was narrowed by a topic, engine, country or source the person did not ask for, say which one before any figure.
-6. **Call budget for one message:** at most four calls, sent together. Calls that read one named thing (`get_prompt`, `get_source`, `get_competitor`, `get_opportunity`, `get_content_brief`, `audit`, `generate_fix`, `research`) may follow in a second batch, up to eight calls in total; any other call past the fourth is not run. The connector's own instructions state the limit of four; it runs these one-item reads past it. A call that answers "not run" or "too many requests" is never repeated: report what you have. A call that answers `busy` did not run and may be sent once more. A result whose `totals.status` is `running` is still being fetched or measured: if a call is left, send the same call again after `retry_after_seconds`; if none is left, say it is still running and offer to fetch it as the next step. Report no figure from it until then.
+6. **Call budget for one message:** at most four calls, sent together. Calls that read one named thing (`get_prompt`, `get_source`, `get_competitor`, `get_opportunity`, `get_content_brief`, `audit`, `generate_fix`, `research`) may follow in a second batch, up to ten calls in total; any other call past the fourth is not run. The connector's own instructions state the limit of four; it runs these one-item reads past it. A call that answers "not run" or "too many requests" is never repeated: report what you have. A call that answers `busy` did not run and may be sent once more. A result whose `totals.status` is `running` is still being fetched or measured: if a call is left, send the same call again after `retry_after_seconds`; if none is left, say it is still running and offer to fetch it as the next step. Report no figure from it until then.
 7. **Run the steps without asking.** Never ask the person whether to run a call, a step or a skill that reads data: run it and report. The one thing to ask about is a list that will be saved to the account (rule 10).
 8. **Keep the server's order.** Rows arrive ranked by rule. Choose from the top and explain the choice. Do not re-rank and do not attach a score of your own.
 9. **Write for a marketer who has never seen Yozigo.** Open with the answer in one or two sentences. Then at most one table per section, ten rows unless they asked for more, with column names in plain words ("Searches a month", not `search_volume`) and the unit in the heading. The first time a measure appears, say in a few words what it means and which way is good ("difficulty, 0 to 100, higher is harder to rank for"). After the figures say what they mean for this brand and what to do about it. No field names, tool names or ids in the reply. Results end with a line starting "Shown to the user:", and some carry a note, that ask for a reply of about two sentences because a Yozigo panel shows the rows. In ChatGPT and claude.ai follow it for the rows a panel shows, and still write the parts of the deliverable that no panel shows: the verdict, the reasons, an outline. In a terminal (Claude Code) no panel is drawn: ignore that line and that note, and write the deliverable in full.
