@@ -1,6 +1,6 @@
 interface:
   display_name: "Keyword Research"
-  short_description: "Keywords with volume and difficulty, each tied to a question people ask AI."
+  short_description: "Keywords with volume and difficulty, who ranks today, and the pages to build first."
   brand_color: "#1B73E8"
 
 dependencies:

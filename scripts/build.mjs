@@ -16,11 +16,11 @@ const display = {
   "action-plan": ["AI Visibility Action Plan", "See where your brand stands in AI answers and the one thing to do next."],
   "setup": ["Yozigo Setup", "Set up your brand in the chat: competitors, questions to track and a first check."],
   "ai-visibility": ["AI Visibility", "See how often ChatGPT, Gemini and Google's AI name your brand, and what they said."],
-  "competitor-analysis": ["Competitor Analysis", "Find where a competitor beats you in AI answers and on Google."],
+  "competitor-analysis": ["Competitor Analysis", "Find where a competitor beats you, your near misses on Google, and whether your links are clean."],
   "content-brief": ["Content Brief", "A brief built from what AI searches for and cites on one question."],
   "site-audit": ["Site Audit for AI", "Check whether AI engines can read and quote your key pages."],
-  "keyword-research": ["Keyword Research", "Keywords with volume and difficulty, each tied to a question people ask AI."],
-  "content-demand-finder": ["Content Demand Finder", "Find what your customers ask AI and what to write for it."],
+  "keyword-research": ["Keyword Research", "Keywords with volume and difficulty, who ranks today, and the pages to build first."],
+  "content-demand-finder": ["Content Demand Finder", "Fifty content ideas from your own website, backed by what your customers ask AI."],
   "whats-changed": ["What Changed", "What moved in your AI visibility, and whether the change is real."],
   "foundations": ["Yozigo Foundations", "How to read Yozigo figures and which skill fits a goal."],
 };
@@ -55,10 +55,14 @@ const TOOL_PREFIXES = ["mcp__plugin_yozigo_yozigo__", "mcp__yozigo__", "mcp__cla
 
 // allowedTools writes the skill's allowed-tools list, so that Claude Code runs
 // the connector's calls without a permission prompt while the skill is active.
-// Tools that save to the account are listed for the setup skill only.
+// Tools that save to the account are listed for the setup skill only. A skill
+// that opens pages of the brand's own website may use the host's page reader.
+const READS_WEBSITE = ["content-demand-finder"];
+
 function allowedTools(text, name) {
   const mine = Object.keys(tools.tools).filter((t) => name === "setup" || !tools.setup_only.includes(t));
-  const lines = ["allowed-tools:", ...TOOL_PREFIXES.flatMap((p) => mine.map((t) => `  - ${p}${t}`))];
+  const host = READS_WEBSITE.includes(name) ? ["  - WebFetch"] : [];
+  const lines = ["allowed-tools:", ...host, ...TOOL_PREFIXES.flatMap((p) => mine.map((t) => `  - ${p}${t}`))];
   const m = text.match(/^---\n([\s\S]*?)\n---\n/);
   if (!m) return text;
   const kept = m[1].replace(/\nallowed-tools:\n(?:  - .*\n?)*/, "\n").replace(/\n+$/, "");
@@ -79,21 +83,27 @@ function checkCalls(text, file, setup = false) {
   }
 }
 
+// A batch holds at most four calls that read a list. list_my_brands is not
+// counted, and calls that read one named thing have their own limit of ten.
 function firstBatches(text, file) {
   const body = text.split(START)[0];
   const lines = body.split("\n");
   let count = 0;
+  let total = 0;
   let inList = false;
   for (const line of lines) {
     const item = line.match(/^\s+- `([a-z_]+)/);
     if (item && Object.keys(tools.tools).includes(item[1])) {
       inList = true;
-      count += 1;
+      total += 1;
+      if (item[1] !== "list_my_brands" && !tools.reads_one_item.includes(item[1])) count += 1;
       continue;
     }
     if (inList && line.trim() !== "" && !/^\s{5,}/.test(line)) {
-      if (count > 4) problems.push(`${file}: a batch lists ${count} calls`);
+      if (count > 4) problems.push(`${file}: a batch lists ${count} calls that read a list`);
+      if (total > 10) problems.push(`${file}: a batch lists ${total} calls`);
       count = 0;
+      total = 0;
       inList = false;
     }
   }

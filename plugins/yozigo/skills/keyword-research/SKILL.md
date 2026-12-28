@@ -1,11 +1,12 @@
 ---
 name: keyword-research
 description: >
-  Find the Google keywords worth writing for, with search volume, difficulty
-  and who ranks today, each tied to a question people ask AI, or get keyword
-  ideas for any seed keyword in any country. Use when the person asks for
-  keywords, keyword research, keyword ideas, search volume, keyword
-  difficulty, easy keywords, or what to target in content.
+  Find the Google keywords worth writing for, with search volume, difficulty,
+  who ranks today and where the brand stands, grouped into pages to build in
+  order. Works for the brand's market or for any seed keyword in any country.
+  Use when the person asks for keywords, keyword research, keyword ideas,
+  search volume, keyword difficulty, easy keywords, who ranks for a search, or
+  what to target in content.
 argument-hint: "[brand] [seed keyword or topic] [country]"
 allowed-tools:
   - mcp__plugin_yozigo_yozigo__list_my_brands
@@ -86,129 +87,201 @@ or still literal, take them from the person's message.
 
 **Two ways to run, chosen by the input.**
 
-- **No seed and no country named: the brand's own market.** Follow "Steps"
-  below. The keywords come from Yozigo's stored research for the brand and
-  the Google keywords of its tracked competitors.
 - **A seed keyword, a topic, or a country was named: keyword ideas.** Follow
-  "Steps for a seed keyword". Yozigo fetches ideas for that seed once and
-  keeps them; this uses the account's research allowance (see the rule on
-  it below).
+  "Steps for a seed keyword".
+- **None of these: the brand's own market.** Follow "Steps for the brand's
+  own market". The keywords come from Yozigo's stored research for the brand
+  and the Google keywords of its tracked competitors.
 
+Both end by checking who ranks on Google today for the leading searches, and
+where the brand itself stands. Yozigo fetches each of these once, keeps it,
+and uses the account's research allowance for it (see the rule on it below).
 Never fill a gap in either with estimates.
 
 ## Steps for a seed keyword
 
 1. **One batch of three calls**, with the brand:
    - `list_my_brands`
-   - `research view=keyword_ideas` with `keyword` set to the seed
+   - `research view=keyword_ideas` with `keyword` set to the seed and
+     `limit=60`
    - `get_demand view=suggested` with `limit=10`
 
    The seed is the person's own words, at most ten words: a phrase such as
    "crm for startups", not a sentence. When the person gave several
-   keywords, research those and only those: one `research` call for each,
-   up to three in this batch and three more in a second batch, and no seed
-   of your own. Set `country` to the two-letter code
-   when the person named a country; without it Yozigo uses the brand's first
-   target country and names it in `totals.country`. Set `include`,
-   `min_volume` or `max_difficulty` only when the person asked for them, and
-   `sort=difficulty` when they asked for the easiest first.
+   keywords, research those and only those: one `research` call for each, up
+   to three in this batch and three more in a second batch, and no seed of
+   your own. Set `country` to the two-letter code when the person named a
+   country; without it Yozigo uses the brand's first target country and names
+   it in `totals.country`. Set `include`, `min_volume` or `max_difficulty`
+   only when the person asked for them, and `sort=difficulty` when they asked
+   for the easiest first.
 
-2. **If the result's `totals.status` is `running`**, Yozigo is fetching the
-   ideas. One call is left: wait `retry_after_seconds`, then send the same
-   call again. Still running after that: say so and offer to fetch it as the
-   next step.
+2. **Read the ideas.** Each row has `keyword`, `search_volume`, `difficulty`,
+   `cpc`, `intent` where known, and what its first results page is like:
+   `yearly_change_percent` (searches now against a year ago),
+   `page_one_strength` (the typical strength, 0 to 100, of the sites on page
+   one), `page_one_linking_sites` (how many sites typically link to a page
+   there) and `ai_overview` (Google shows an AI answer above the results).
+   - `about=topic` marks a row about the seed's wider topic, `totals.topic`.
+   - `same_searches_as` names another row: Google counts the two as one
+     search. They share their figures. Count them once and never list both.
+   - `totals.competitor_searches` are searches by people comparing one of the
+     brand's tracked competitors: "x alternatives", "x pricing".
+   - `totals.data_source` is `fetched_now` or `stored` for ideas on this
+     seed. `stored_related` means nothing could be fetched and the rows are
+     keywords from the brand's own research that contain the seed: say
+     exactly that, and do not call them ideas for the seed.
 
-3. **Read the result.** Each row has `keyword`, `search_volume`,
-   `difficulty`, `cpc`, and `intent` where known. `totals` holds the `seed`,
-   the `country`, `seed_search_volume` and `seed_difficulty` for the seed
-   itself, `total`, `data_as_of`, and `data_source`:
-   - `fetched_now` or `stored`: ideas for this seed.
-   - `stored_related`: nothing could be fetched, and the rows are keywords
-     from the brand's own research that contain the seed. Say exactly that;
-     do not call them ideas for the seed.
+3. **Choose the leading searches**, ten at most, for the check in step 4:
+   - Drop first: rows with `same_searches_as`, another company's own name or
+     tool ("semrush ai visibility toolkit"), and anything the brand does not
+     sell.
+   - Take the seed itself, then six or seven of the rows left, from the top,
+     preferring the ones with low `difficulty` and low `page_one_strength`,
+     and covering different pages rather than one phrase in five wordings.
+   - Take two or three of `totals.competitor_searches`, one competitor each,
+     unless the person gave their own keywords. Then check theirs and nothing
+     else.
 
-   Then read `totals.allowance.state` as the rule on the research allowance
+4. **Check who ranks: one call.** `research view=who_ranks` with `keywords`
+   set to the leading searches and the same `country`. Rows come back with
+   the brand's near misses first:
+   - `your_position` and `your_page`: where the brand is in the first twenty
+     results. `standing` is `top 3`, `near miss` (positions 4 to 20) or `not
+     in the first 20`.
+   - `top_results`: the first sites, each with its `strength`, 0 to 100.
+     `totals.your_strength` is the brand's own.
+   - `small_sites_on_page_one` and `weakest_on_page_one`: sites of strength
+     30 or less on page one, and the weakest site there. A small site on page
+     one shows the search can be won without being famous.
+   - `competitor_positions`: tracked competitors in the first twenty.
+
+5. **If `totals.status` is `running`** on a call, wait
+   `retry_after_seconds`, then send the same call again. Still running after
+   that: say so and offer to fetch it as the next step.
+
+### Deliverable for a seed keyword
+
+State the seed, the country, the "data as of" date, where the rows came from,
+and the seed's own searches a month and difficulty. Then:
+
+1. **The answer**, in two sentences: the page to build first, and the figure
+   that decides it.
+
+2. **The keywords.** Twenty rows, or all of them when there are fewer. This
+   skill's twenty replaces the ten of the shared rules. Take them from the
+   top of the server's order, after dropping what step 3 drops.
+
+   | Keyword | Searches / mo | Change in a year | Difficulty | Strength of page one | Cost per click | Intent | Page |
+   | --- | --- | --- | --- | --- | --- | --- | --- |
+
+   Intent is the result's own label: informational (wants to learn),
+   commercial (comparing options), transactional (ready to buy or sign up),
+   navigational (looking for one site). Say once what the labels in the table
+   mean. A row without one: read it from the wording and mark it "(my
+   reading)". Page is the letter of the page it belongs on, from part 5. A
+   figure the row lacks is written "no data".
+
+3. **Who ranks today.** One row per search checked, in the order returned.
+
+   | Search | You | First on Google | Weakest site on page one | AI answer shown | Can you win it? |
+   | --- | --- | --- | --- | --- | --- |
+
+   Write the site's strength beside its name, and give the brand's own
+   strength in the line above the table. "Can you win it?" is your reading,
+   by this rule: **close** when the brand is already at 4 to 20; **open**
+   when at least one small site is on page one; **hard** otherwise. Say that
+   it is a reading of today's results and not a forecast.
+
+4. **The best eight, and why each one.** One line each: the search, its
+   searches a month and difficulty, and the evidence from part 3, with the
+   site named ("a site of strength 17 is on page one"). Put searches where
+   the brand is already close first. Mark which are quick wins: an existing
+   page of the brand is at 4 to 20, so improving it comes before writing.
+
+5. **Pages to build, in order.** Three to five pages. Group the keywords one
+   page could serve: the same intent and the same thing being asked. For
+   each: a letter, a working title, the kind of page (comparison, guide, free
+   tool, pricing page), its keywords, and their searches a month added up,
+   counting keywords that share their searches once. If the brand already
+   has a page there (`your_page`), say improve it rather than build. Say that
+   the grouping is yours and the figures are Yozigo's.
+
+6. **People comparing your competitors.** The searches from
+   `totals.competitor_searches`, with searches a month, difficulty, and who
+   ranks where it was checked. These readers are choosing a product now, so
+   say which one page to write first. Leave this part out when the person
+   gave their own keywords.
+
+7. **Skip for now.** Two to four rows people would be tempted by, each with
+   the figure that rules it out: another company's name, a page one of strong
+   sites only, searches falling over the year.
+
+8. **Ask AI as well.** Up to five of the suggested questions worth tracking.
+   The keyword beside a suggested question can fit it loosely: quote its
+   searches only when it is about the same thing.
+
+9. **Limits.** One or two lines: what was not loaded, which figures are the
+   vendor's estimates (searches a month are averages, difficulty is a
+   guide), and, when the allowance state is not `ok`, what the result's note
    says.
 
-4. **Read the AI side** as in step 3 of "Steps" below.
+Then offer one step: the `content-brief` skill for the first page.
 
-**Deliverable for a seed keyword.** State the seed, the country, the "data as
-of" date and where the rows came from. Give the seed's own searches a month
-and difficulty when the result holds them.
+## Steps for the brand's own market
 
-| Keyword | Searches / mo | Difficulty | Cost per click | Intent | Page |
-| --- | --- | --- | --- | --- | --- |
-
-- **Intent** is the result's own label: informational (wants to learn),
-  commercial (comparing options), transactional (ready to buy or sign up),
-  navigational (looking for one site). Say once what the four mean. Where a
-  row has no label, read it from the wording and mark it "(my reading)".
-- **Page** is the page that row belongs on, from the grouping below.
-
-**Pages to build.** Group the rows that one page could serve: the same
-intent and the same thing being asked. Name each group after the page you
-would build ("Best AI visibility tools: comparison page", "AI visibility
-checker: free tool page"), and list its three to eight keywords with their
-searches a month added up. Say that the grouping is yours and the figures
-are Yozigo's. A keyword that fits no group stands alone; do not force it.
-
-Then in prose: which page to build first and why, naming the figure that
-decides it ("1,600 searches a month at difficulty 13, and people comparing
-tools"); what to leave for later and why (hard keywords, or searches that do
-not fit the business); the questions worth tracking in AI; and, when the
-allowance state is not `ok`, what the result's note says. Keep the rows in
-the order the server gave inside each group. These rows do not say who
-ranks: do not name a competitor for them. Then offer one step: the
-`content-brief` skill for the first page, or the same seed with
-`sort=difficulty` if the person asked for the easiest.
-
-## Steps
-
-1. **One batch of three calls**, with the brand:
+1. **One batch of four calls**, with the brand:
    - `list_my_brands`
    - `get_seo view=content_keywords`
    - `get_demand view=suggested` with `limit=10`
+   - `research view=who_ranks`, without `keywords`: Yozigo picks the searches
+     where the brand is already close, or where people compare a competitor
 
    On the keyword call set `include` when a topic was given: the shortest
    word or two that every wanted keyword must contain, not the whole topic,
    because it is matched as literal text. Set `min_volume` or
-   `max_difficulty` when the person asked for them. This table is for the
-   brand's own market and cannot switch country: if the person asked for
-   another country, say so.
+   `max_difficulty` when the person asked for them.
 
 2. **Read the keyword table.** Each row has `keyword`, `search_volume`,
    `difficulty`, `intent` where known, `who_ranks` (a tracked competitor that
    ranks for it) with `their_position` (that competitor's position on Google,
-   not the brand's), and `use_for_prompt`, the tracked prompt it fits. The summary says the level
-   shown (easy, medium or hard), how many exist at each level, and the "data
-   as of" date. The server asks that this one table be the keyword research:
-   do not call other `get_seo` views for the same message.
+   not the brand's), and `use_for_prompt`, the tracked prompt it fits. The
+   summary says the level shown (easy, medium or hard), how many exist at
+   each level, and the "data as of" date. Do not call other `get_seo` views
+   for the same message.
 
-3. **Read the AI side.** The suggested view lists questions people ask AI in
+3. **Read who ranks** as in step 4 above. `why_checked` says why Yozigo chose
+   each search.
+
+4. **Read the AI side.** The suggested view lists questions people ask AI in
    this market. Each row has `prompt`, `intent`, `funnel`, `region`,
    `demand_level`, and a Google `keyword` with its `search_volume`. That
    volume belongs to the keyword, which can fit the question loosely.
 
-4. **Group by page.** Keywords that share one `use_for_prompt` belong on one
+5. **Group by page.** Keywords that share one `use_for_prompt` belong on one
    page. Name each group after that prompt.
 
-## Deliverable
+### Deliverable for the brand's own market
 
 State the "data as of" date first, and how many keywords are shown out of how
-many, from `showing`. The table covers the brand's own market; the result
-does not name the country, so do not name one.
+many, from `showing`. The keyword table does not name its country, so do not
+name one for it; the who-ranks result does.
 
-| Keyword | Searches / mo | Difficulty | Intent | Who ranks now (position) | Use it for |
-| --- | --- | --- | --- | --- | --- |
+- **Closest to more visitors.** The near misses: the search, searches a
+  month, the brand's position and page, who is first, the weakest site on
+  page one. If there are none, say so.
+- **Keywords to write for.**
 
-A row with no `who_ranks` has no tracked competitor ranking: write "none
-listed".
+  | Keyword | Searches / mo | Difficulty | Intent | Who ranks now (position) | Use it for |
+  | --- | --- | --- | --- | --- | --- |
 
-Then, in prose:
-
+  A row with no `who_ranks` has no tracked competitor ranking: write "none
+  listed".
 - **Start here.** The first rows, and why: the server orders by fit to the
   prompt, then search volume, at the level shown.
 - **Pages to build.** Each group, with the prompt it serves and its keywords.
+- **People comparing your competitors.** The searches checked for that
+  reason, and who ranks for them.
 - **Questions worth tracking in AI.** The first suggested questions, with the
   country and demand level each row states, and how many there are in all.
   These are Yozigo's suggestions for this market. Do not present them as a
@@ -220,10 +293,13 @@ Then offer one step: the `content-brief` skill on the first group's prompt.
 
 ## What not to do
 
-- Do not state a volume or difficulty that is not in a row.
-- Do not re-sort the table by a formula of your own.
-- Do not present medium or hard keywords unless the person asks. To see them,
-  they say so in their next message.
+- Do not state a volume, difficulty, position or strength that is not in a
+  row.
+- Do not re-sort a table by a formula of your own.
+- Do not name who ranks for a search that was not checked.
+- Do not promise a position. "Can you win it?" reads today's results.
+- In the brand's own market, do not present medium or hard keywords unless
+  the person asks.
 
 ## When something fails
 
@@ -232,6 +308,9 @@ Then offer one step: the `content-brief` skill on the first group's prompt.
 - **The keyword call answers "not run".** Say that the keyword table is
   missing and why. Give the AI side, and offer the keyword table as the next
   step. A missing table does not mean there are no keywords.
+- **The who-ranks check is missing or partial.** Deliver the rest, leave out
+  part 3, and say that who ranks was not checked. Searches named in
+  `totals.not_loaded` were not checked.
 - **No SEO snapshot is loaded.** The result says so. Keywords are loaded from
   SEO Research in the Yozigo app. Keyword ideas for a seed still work.
 - **Keyword ideas answer that the seed or the country is not valid.** Pass on
@@ -252,14 +331,14 @@ Then offer one step: the `content-brief` skill on the first group's prompt.
    - A brand with no `latest_data`: its first check has not finished. Say so, report nothing else from this batch, and offer to look again later. Do not report it as zero.
 2. **Work out what the person wants before the first call.** Read three things from their message: the result they are after (to be named by AI, to rank on Google, a page to write, a fix, a comparison), the thing they named (a brand, a competitor, a keyword, a page, a country, an engine), and how much they want (one figure, or a full review). Answer that and nothing wider. When the message fits another Yozigo skill better, run that skill's steps without asking. Ask a question only when two readings would lead to different calls and no result can settle it, such as which of several brands.
 3. **Every figure comes from a tool result** and is quoted with its period and its unit. When a result carries an `empty_reason`, pass the reason on. Missing is never zero. When `notes` or `showing` say that rows were left out or that more exist, call the list partial.
-4. **Never fill a gap** with a web search, a page fetch, or what you already know about the site. A guessed figure looks the same as a measured one to the person reading it.
+4. **Never fill a gap** with a web search, a page fetch, or what you already know about the site. A skill that opens pages of the brand's own website says so in its steps. A guessed figure looks the same as a measured one to the person reading it.
 5. **`question` is the skill's own sentence**, given under "Question to send", with the brand filled in, and the same on every call of one run. Do not put the person's message or the slash command there. The server reads filters out of that text: a skill's name becomes a topic filter, and an engine named in a topic becomes an engine filter. What the person did ask for goes into arguments you set yourself: `engines`, `region`, `window`, `topics`, `include`. For a call outside a skill's steps, such as the step after a yes, send what that call is for as one plain sentence. Then read `applied` and `notes` in each result: if the result was narrowed by a topic, engine, country or source the person did not ask for, say which one before any figure.
-6. **Call budget for one message:** at most four calls, sent together. Calls that read one named thing (`get_prompt`, `get_source`, `get_competitor`, `get_opportunity`, `get_content_brief`, `audit`, `generate_fix`, `research`) may follow in a second batch, up to ten calls in total; any other call past the fourth is not run. The connector's own instructions state the limit of four; it runs these one-item reads past it. A call that answers "not run" or "too many requests" is never repeated: report what you have. A call that answers `busy` did not run and may be sent once more. A result whose `totals.status` is `running` is still being fetched or measured: if a call is left, send the same call again after `retry_after_seconds`; if none is left, say it is still running and offer to fetch it as the next step. Report no figure from it until then.
+6. **Call budget for one message:** at most four calls that read a list, sent together, and `list_my_brands`, which is not counted. Calls that read one named thing (`get_prompt`, `get_source`, `get_competitor`, `get_opportunity`, `get_content_brief`, `audit`, `generate_fix`, `research`) come on top, in the same batch or in a second one, up to ten calls in total; a list call past the fourth is not run. The connector's own instructions state the limit of four; it runs these one-item reads past it. A call that answers "not run" or "too many requests" is never repeated: report what you have. A call that answers `busy` did not run and may be sent once more. A result whose `totals.status` is `running` is still being fetched or measured: if a call is left, send the same call again after `retry_after_seconds`; if none is left, say it is still running and offer to fetch it as the next step. Report no figure from it until then.
 7. **Run the steps without asking.** Never ask the person whether to run a call, a step or a skill that reads data: run it and report. The one thing to ask about is a list that will be saved to the account (rule 10).
 8. **Keep the server's order.** Rows arrive ranked by rule. Choose from the top and explain the choice. Do not re-rank and do not attach a score of your own.
-9. **Write for a marketer who has never seen Yozigo.** Open with the answer in one or two sentences. Then at most one table per section, ten rows unless they asked for more, with column names in plain words ("Searches a month", not `search_volume`) and the unit in the heading. The first time a measure appears, say in a few words what it means and which way is good ("difficulty, 0 to 100, higher is harder to rank for"). After the figures say what they mean for this brand and what to do about it. No field names, tool names or ids in the reply. Results end with a line starting "Shown to the user:", and some carry a note, that ask for a reply of about two sentences because a Yozigo panel shows the rows. In ChatGPT and claude.ai follow it for the rows a panel shows, and still write the parts of the deliverable that no panel shows: the verdict, the reasons, an outline. In a terminal (Claude Code) no panel is drawn: ignore that line and that note, and write the deliverable in full.
+9. **Write for a marketer who has never seen Yozigo.** Open with the answer in one or two sentences. Then at most one table per section, ten rows unless they asked for more or the skill gives its own number, with column names in plain words ("Searches a month", not `search_volume`) and the unit in the heading. The first time a measure appears, say in a few words what it means and which way is good ("difficulty, 0 to 100, higher is harder to rank for"). After the figures say what they mean for this brand and what to do about it. No field names, tool names or ids in the reply. Results end with a line starting "Shown to the user:", and some carry a note, that ask for a reply of about two sentences because a Yozigo panel shows the rows. In ChatGPT and claude.ai follow it for the rows a panel shows, and still write the parts of the deliverable that no panel shows: the verdict, the reasons, an outline. In a terminal (Claude Code) no panel is drawn: ignore that line and that note, and write the deliverable in full.
 10. **Only the `setup` skill changes the account**, and only after the person has seen the exact list and said yes: a brand, competitors, questions to track, the first check. Every other skill reads. When another skill's plan needs such a change, offer the `setup` skill as the next step.
-11. **New research data has an allowance.** `research view=keyword_ideas`, `view=site_lookup`, `view=backlinks`, `view=competitors` and `view=serp` fetch data Yozigo does not hold yet, once, inside the account's research allowance; data Yozigo already holds costs nothing, and so do `view=site_crawl`, `view=page_speed` and `view=site_issues`. Read `totals.allowance.state` in the result. Anything other than `ok` means nothing new was fetched: pass on what the result's note says, call the rows stored data, and do not send that view again in this message. Parts named in `totals.not_loaded` are missing, not zero. Never state the allowance as money.
+11. **New research data has an allowance.** `research view=keyword_ideas`, `view=site_lookup`, `view=backlinks`, `view=competitors`, `view=serp` and `view=who_ranks` fetch data Yozigo does not hold yet, once, inside the account's research allowance; data Yozigo already holds costs nothing, and so do `view=site_crawl`, `view=page_speed` and `view=site_issues`. Read `totals.allowance.state` in the result. Anything other than `ok` means nothing new was fetched: pass on what the result's note says, call the rows stored data, and do not send that view again in this message. Parts named in `totals.not_loaded` are missing, not zero. Never state the allowance as money.
 12. **Close with one next step** that you can run here, and run it after a yes. Never close with a menu. A step that names another Yozigo skill runs that skill if it is installed (in Claude Code, `/yozigo:<name>`); if it is not, make the call the result names for that step.
 
 **Connect steps.** No Yozigo account yet: create one at https://accounts.yozigo.ai/signup (an existing account signs in at https://accounts.yozigo.ai/login). Then connect. Claude Code: the Yozigo plugin adds the server; without the plugin, `claude mcp add --transport http yozigo https://mcp.yozigo.ai/mcp`. Either way, run `/mcp` and sign in. ChatGPT and claude.ai: add a custom connector with the address `https://mcp.yozigo.ai/mcp`. Signing in uses the person's own Yozigo account; there is no key to paste. Once connected, the brand, its competitors and its questions are set up here in the chat.

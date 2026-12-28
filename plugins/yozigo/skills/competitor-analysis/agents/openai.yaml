@@ -1,6 +1,6 @@
 interface:
   display_name: "Competitor Analysis"
-  short_description: "Find where a competitor beats you in AI answers and on Google."
+  short_description: "Find where a competitor beats you, your near misses on Google, and whether your links are clean."
   brand_color: "#1B73E8"
 
 dependencies:

@@ -194,13 +194,14 @@
       "views": []
     },
     "research": {
-      "about": "Fresh data on any keyword, website or page. Keyword ideas, a website lookup, backlinks, a website's competitors and Google's results page for a search are fetched once, inside the account's research allowance; a crawl of the brand's own site, page speed and stored site findings cost nothing.",
+      "about": "Fresh data on any keyword, website or page. Keyword ideas, a website lookup, backlinks, a website's competitors, Google's results page for a search, and who ranks for up to ten searches with the brand's own place are fetched once, inside the account's research allowance; a crawl of the brand's own site, page speed and stored site findings cost nothing.",
       "views": [
         "keyword_ideas",
         "site_lookup",
         "backlinks",
         "competitors",
         "serp",
+        "who_ranks",
         "site_crawl",
         "page_speed",
         "site_issues"

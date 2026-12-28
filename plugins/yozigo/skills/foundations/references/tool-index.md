@@ -29,7 +29,7 @@ Tools that read one named thing, and so may follow in a second batch: `get_promp
 | `generate_fix` | Ready-to-paste files: llms.txt, robots.txt rules, schema. | `llms_txt`, `robots`, `schema` |
 | `get_whats_changed` | One-call briefing for a period against the one before it. | `digest`, `around` |
 | `explain` | Explains a Yozigo metric or term. | none |
-| `research` | Fresh data on any keyword, website or page. Keyword ideas, a website lookup, backlinks, a website's competitors and Google's results page for a search are fetched once, inside the account's research allowance; a crawl of the brand's own site, page speed and stored site findings cost nothing. | `keyword_ideas`, `site_lookup`, `backlinks`, `competitors`, `serp`, `site_crawl`, `page_speed`, `site_issues` |
+| `research` | Fresh data on any keyword, website or page. Keyword ideas, a website lookup, backlinks, a website's competitors, Google's results page for a search, and who ranks for up to ten searches with the brand's own place are fetched once, inside the account's research allowance; a crawl of the brand's own site, page speed and stored site findings cost nothing. | `keyword_ideas`, `site_lookup`, `backlinks`, `competitors`, `serp`, `who_ranks`, `site_crawl`, `page_speed`, `site_issues` |
 | `track_prompts` | Adds questions to tracking, after a preview and the person's yes. Used by the setup skill only. | none |
 | `create_brand` | Adds a brand to the account, after a preview and the person's yes. Setup skill only; offered when the server has chat setup switched on. | none |
 | `find_competitors` | Finds the brand's likely competitors. Saves nothing. Setup skill only. | none |
