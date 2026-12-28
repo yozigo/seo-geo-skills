@@ -260,9 +260,10 @@ Then offer one step, the first of these that applies:
   report the homepage audit, access and speed, and say plainly that one page
   was audited. Offer `research view=site_issues`, which sums up the audits
   Yozigo already stores.
-- **The crawl answers `busy`.** Yozigo is crawling other sites right now. If
-  a call is left, send it once more; otherwise say so and offer to start the
-  crawl as the next step.
+- **The crawl answers `busy`.** Yozigo is checking another site right now, and
+  a check takes under a minute, whatever longer time the answer names. If a
+  call is left, wait 20 seconds and send it once more; otherwise say so and
+  offer to start the crawl as the next step.
 - **The crawl answers that another batch is being checked.** Yozigo does one
   batch at a time. Wait and send the same call again if a call is left.
 - **The crawl answers that no page is left.** Say that every page in the
@@ -292,8 +293,9 @@ Then offer one step, the first of these that applies:
 ## Rules for every Yozigo skill
 
 1. **Account check first.** Unless this conversation already holds a Yozigo result for this brand, put `list_my_brands` in the first batch of calls.
-   - No Yozigo tools in this session: the person is not connected, or has no account yet. Say in one line what Yozigo does (it measures how often AI engines name and cite a brand), say in the person's terms what you were about to look up, give the connect steps below with their sign-up line, and offer the `content-demand-finder` skill, which works without an account. Stop.
-   - `list_my_brands` answers that no brand is set up, or `orgs` comes back empty: the account exists and has no brand yet. Run the `setup` skill's steps, which add the brand here in the chat. Report nothing else.
+   - No Yozigo tools in view: look for them before you say so. Run the host's tool search for `list_my_brands`; when it reports a Yozigo server that is still connecting, wait about five seconds and search again, up to three times. A server that asks for sign-in is not still connecting.
+   - Still no Yozigo tools: the person is not connected, or has no account yet. Say in one line what Yozigo does (it measures how often AI engines name and cite a brand), say in the person's terms what you were about to look up, give the connect steps below with their sign-up line, and offer the `content-demand-finder` skill, which works without an account. Stop.
+   - `list_my_brands` answers that no brand is set up, or `orgs` comes back empty: the account exists and has no brand yet. Run the `setup` skill's steps. Report nothing else.
    - The organisation of the brand in use carries `blocked`: its plan is inactive. Pass on what `blocked` says, address included, and stop.
    - The brand they named is not in the list: show the brands that are, and ask whether to use one of them or to add the new one with the `setup` skill. Stop.
    - Several brands and none named: ask which one, and stop.
@@ -310,5 +312,5 @@ Then offer one step, the first of these that applies:
 11. **New research data has an allowance.** `research view=keyword_ideas`, `view=site_lookup`, `view=backlinks`, `view=competitors`, `view=serp` and `view=who_ranks` fetch data Yozigo does not hold yet, once, inside the account's research allowance; data Yozigo already holds costs nothing, and so do `view=site_crawl`, `view=page_speed` and `view=site_issues`. Read `totals.allowance.state` in the result. Anything other than `ok` means nothing new was fetched: pass on what the result's note says, call the rows stored data, and do not send that view again in this message. Parts named in `totals.not_loaded` are missing, not zero. Never state the allowance as money.
 12. **Close with one next step** that you can run here, and run it after a yes. Never close with a menu. A step that names another Yozigo skill runs that skill if it is installed (in Claude Code, `/yozigo:<name>`); if it is not, make the call the result names for that step.
 
-**Connect steps.** No Yozigo account yet: create one at https://accounts.yozigo.ai/signup (an existing account signs in at https://accounts.yozigo.ai/login). Then connect. Claude Code: the Yozigo plugin adds the server; without the plugin, `claude mcp add --transport http yozigo https://mcp.yozigo.ai/mcp`. Either way, run `/mcp` and sign in. ChatGPT and claude.ai: add a custom connector with the address `https://mcp.yozigo.ai/mcp`. Signing in uses the person's own Yozigo account; there is no key to paste. Once connected, the brand, its competitors and its questions are set up here in the chat.
+**Connect steps.** No Yozigo account yet: create one at https://accounts.yozigo.ai/signup (an existing account signs in at https://accounts.yozigo.ai/login). Then connect. Claude Code: the Yozigo plugin adds the server; without the plugin, `claude mcp add --transport http yozigo https://mcp.yozigo.ai/mcp`. Either way, run `/mcp` and sign in. ChatGPT and claude.ai: add a custom connector with the address `https://mcp.yozigo.ai/mcp`. Signing in uses the person's own Yozigo account; there is no key to paste. Once connected, the `setup` skill shows what is still missing, adds what can be added in the chat and says where to finish the rest: do not promise that the brand is added or checked from the chat.
 <!-- shared:end -->

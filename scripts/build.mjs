@@ -14,7 +14,7 @@ const END = "<!-- shared:end -->";
 
 const display = {
   "action-plan": ["AI Visibility Action Plan", "See where your brand stands in AI answers and the one thing to do next."],
-  "setup": ["Yozigo Setup", "Set up your brand in the chat: competitors, questions to track and a first check."],
+  "setup": ["Yozigo Setup", "See what your account tracks and what is missing, and add questions to track."],
   "ai-visibility": ["AI Visibility", "See how often ChatGPT, Gemini and Google's AI name your brand, and what they said."],
   "competitor-analysis": ["Competitor Analysis", "Find where a competitor beats you, your near misses on Google, and whether your links are clean."],
   "content-brief": ["Content Brief", "A brief built from what AI searches for and cites on one question."],

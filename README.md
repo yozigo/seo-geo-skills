@@ -76,7 +76,7 @@ ChatGPT and claude.ai ask in their own way the first time a tool runs; choose
 | Command | What it does | Needs an account |
 | --- | --- | --- |
 | `/yozigo:action-plan <website>` | Start here. Where you stand in AI answers and the one thing to do next | yes |
-| `/yozigo:setup <website>` | Sets you up in the chat: adds your brand, lets you pick competitors and questions to track, runs the first check, loads your Google keywords and backlinks | tells you how to create one |
+| `/yozigo:setup <website>` | Shows what your account tracks and what is missing, and adds questions to track after your yes. Adding a brand, competitors and the first check happens in the chat where Yozigo has switched that on, and otherwise at accounts.yozigo.ai | tells you how to create one |
 | `/yozigo:ai-visibility` | Visibility per AI engine, the questions you are missing from, and what AI said | yes |
 | `/yozigo:competitor-analysis [competitor or domain]` | You against tracked competitors in AI answers and on Google, or the competitors of any website with their keywords and backlinks | yes |
 | `/yozigo:content-brief <question>` | A brief built from Google's results page and from what AI searches for and cites, together | yes |
@@ -116,8 +116,8 @@ report.
   first and then the sitemap's order, and measures the speed of one page. Ask
   for the next pages to go on, up to 50 pages into the site. An account can
   check ten batches a day; a finished batch is kept for a day.
-- The account itself is created at accounts.yozigo.ai. Everything after that
-  is done in the chat. Where the Yozigo server does not offer chat setup yet,
+- The account is created at accounts.yozigo.ai. Adding a brand, competitors
+  and the first check from the chat is not switched on for every account yet:
   the setup skill says so and gives the address to finish at.
 
 ## For maintainers
