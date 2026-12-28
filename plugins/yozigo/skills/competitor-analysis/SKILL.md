@@ -218,14 +218,15 @@ with <any site>", follow "Any website on Google".
    check: how many were checked, how many look like spam, how many are new in
    the last thirty days and how many of those look like spam, two or three
    spam examples by name, and up to five genuine ones by name. Then:
-   - Few look like spam: say the profile looks clean, and that no clean-up is
-     needed.
+   - Few look like spam: say that few of the links checked do, and that
+     nothing here calls for a clean-up. Do not call the whole profile clean.
    - Three in ten or more, or most of the new ones: ask whether anyone bought
      links or a "link package", and advise stopping it. As general advice of
      your own, marked so: Google ignores most spam links, and a disavow file
      is for links the owner had made or a manual action.
-   - Link indexes differ between tools, mostly in how much spam they keep:
-     say this is what Yozigo's link index holds.
+   - Say that this is what Yozigo's link index holds, and that another tool
+     can list more, above all more spam: indexes differ in how much of it
+     they keep.
 
 9. **Do this first.** Three numbered actions, each tied to one figure above:
    one near miss, one competitor search or keyword gap, one for AI answers.

@@ -127,6 +127,9 @@ Never fill a gap in either with estimates.
      search. They share their figures. Count them once and never list both.
    - `totals.competitor_searches` are searches by people comparing one of the
      brand's tracked competitors: "x alternatives", "x pricing".
+   - `totals.already_ranking` are searches the brand's own site is already
+     just off the top for, with its position, page and date. They need not
+     contain the seed. They are the quickest gains there are.
    - `totals.data_source` is `fetched_now` or `stored` for ideas on this
      seed. `stored_related` means nothing could be fetched and the rows are
      keywords from the brand's own research that contain the seed: say
@@ -136,12 +139,13 @@ Never fill a gap in either with estimates.
    - Drop first: rows with `same_searches_as`, another company's own name or
      tool ("semrush ai visibility toolkit"), and anything the brand does not
      sell.
-   - Take the seed itself, then six or seven of the rows left, from the top,
+   - Take the seed itself, then five of the rows left, from the top,
      preferring the ones with low `difficulty` and low `page_one_strength`,
      and covering different pages rather than one phrase in five wordings.
-   - Take two or three of `totals.competitor_searches`, one competitor each,
-     unless the person gave their own keywords. Then check theirs and nothing
-     else.
+   - Take the two best of `totals.already_ranking` that are about what the
+     brand sells, and two of `totals.competitor_searches`, one competitor
+     each.
+   - When the person gave their own keywords, check those and nothing else.
 
 4. **Check who ranks: one call.** `research view=who_ranks` with `keywords`
    set to the leading searches and the same `country`. Rows come back with
@@ -155,6 +159,9 @@ Never fill a gap in either with estimates.
      30 or less on page one, and the weakest site there. A small site on page
      one shows the search can be won without being famous.
    - `competitor_positions`: tracked competitors in the first twenty.
+   - A `search_volume` or `difficulty` here has its own date,
+     `figures_as_of`. Where the ideas hold the same search, use the ideas'
+     figures everywhere and do not list the difference.
 
 5. **If `totals.status` is `running`** on a call, wait
    `retry_after_seconds`, then send the same call again. Still running after
@@ -195,9 +202,9 @@ and the seed's own searches a month and difficulty. Then:
 
 4. **The best eight, and why each one.** One line each: the search, its
    searches a month and difficulty, and the evidence from part 3, with the
-   site named ("a site of strength 17 is on page one"). Put searches where
-   the brand is already close first. Mark which are quick wins: an existing
-   page of the brand is at 4 to 20, so improving it comes before writing.
+   site named ("a site of strength 17 is on page one"). Start with the quick
+   wins, marked so: searches where a page of the brand is already at 4 to 20,
+   so improving that page comes before writing one.
 
 5. **Pages to build, in order.** Three to five pages. Group the keywords one
    page could serve: the same intent and the same thing being asked. For
