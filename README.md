@@ -124,11 +124,11 @@ ChatGPT and claude.ai ask in their own way the first time a tool runs; choose
 
 | Command | What it does | Needs an account |
 | --- | --- | --- |
-| `/yozigo:action-plan <website>` | Start here. Where you stand on Google and in AI answers, and the one thing to do next | yes |
+| `/yozigo:action-plan <website>` | Start here. Where you stand on Google and in AI answers, the one page or question to work on first with the edits to make, and the two steps after it | yes |
 | `/yozigo:setup <website>` | Shows what your account tracks and what is missing, and adds questions to track after your yes. Adding a brand, competitors and the first check happens in the chat where Yozigo has switched that on, and otherwise at accounts.yozigo.ai | tells you how to create one |
 | `/yozigo:ai-visibility` | Visibility per AI engine, the questions you are missing from, and what AI said | yes |
 | `/yozigo:competitor-analysis [competitor or domain]` | You against tracked competitors in AI answers and on Google, or the competitors of any website with their keywords and backlinks | yes |
-| `/yozigo:content-brief <question>` | A brief built from Google's results page and from what AI searches for and cites, together | yes |
+| `/yozigo:content-brief <question>` | A brief a writer can start from: title, length, keywords with volume and difficulty, the pages to beat, an angle and a section-by-section outline, from Google's results page and from what AI searches for and cites | yes |
 | `/yozigo:site-audit <website>` | A check of your site, three pages at a time: what is wrong, how each page scores, whether AI can read it, how fast the homepage loads | yes |
 | `/yozigo:keyword-research [seed keyword]` | Keywords with volume and difficulty, tied to AI questions, or live ideas for any seed keyword with intent and the pages to build | yes |
 | `/yozigo:content-demand-finder <website>` | What customers ask AI, and what to write | no |
@@ -150,6 +150,11 @@ example.com".
 
 ## Known limits in this version
 
+- The content brief and the action plan open public web pages as they run: the
+  brief reads up to four (the pages to beat and your own), the action plan
+  reads your page that is closest to page one of Google. A site that blocks
+  readers is named as not read. In ChatGPT and claude.ai this needs web access
+  to be on.
 - New research data has an allowance per account. Keyword ideas for a new
   seed, the Google lookup of a new website, its backlinks, its competitors
   and Google's results page for a search are fetched once and kept: the

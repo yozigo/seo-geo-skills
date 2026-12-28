@@ -17,7 +17,7 @@ const display = {
   "setup": ["Yozigo Setup", "See what your account tracks and what is missing, and add questions to track."],
   "ai-visibility": ["AI Visibility", "See how often ChatGPT, Gemini and Google's AI name your brand, and what they said."],
   "competitor-analysis": ["Competitor Analysis", "Find where a competitor beats you, your near misses on Google, and whether your links are clean."],
-  "content-brief": ["Content Brief", "A brief built from Google's results page and from what AI searches for and cites."],
+  "content-brief": ["Content Brief", "A brief a writer can use: keywords, length, title and outline, from Google and from AI answers."],
   "site-audit": ["Site Audit", "Find what stops Google and AI engines from reading your pages, three pages at a time."],
   "keyword-research": ["Keyword Research", "Keywords with volume and difficulty, who ranks today, and the pages to build first."],
   "content-demand-finder": ["Content Demand Finder", "Fifty content ideas from your own website, backed by what your customers ask AI."],
@@ -56,8 +56,8 @@ const TOOL_PREFIXES = ["mcp__plugin_yozigo_yozigo__", "mcp__yozigo__", "mcp__cla
 // allowedTools writes the skill's allowed-tools list, so that Claude Code runs
 // the connector's calls without a permission prompt while the skill is active.
 // Tools that save to the account are listed for the setup skill only. A skill
-// that opens pages of the brand's own website may use the host's page reader.
-const READS_WEBSITE = ["content-demand-finder"];
+// that opens web pages may use the host's page reader.
+const READS_WEBSITE = ["action-plan", "content-brief", "content-demand-finder"];
 
 function allowedTools(text, name) {
   const mine = Object.keys(tools.tools).filter((t) => name === "setup" || !tools.setup_only.includes(t));
