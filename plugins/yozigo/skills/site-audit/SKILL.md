@@ -82,24 +82,37 @@ allowed-tools:
 **Input:** `$ARGUMENTS` is the website, or one page URL. If it is empty or
 still literal, take it from the person's message.
 
-**What this is.** Yozigo crawls up to fifty pages of the brand's own site
-(the homepage, then the pages in the sitemap's order) and checks each with
-fixed rules: no model, the same result for the same page. This skill reports
-what repeats across those pages and which pages score lowest, checks whether
-AI bots can reach the site, audits the homepage in detail, and measures its
-loading speed with Google PageSpeed Insights. The crawl costs nothing from
-the research allowance. It covers the brand's own site only, and a site with
-more than fifty pages is covered in part: say how many pages were checked.
+**What this is.** Yozigo checks the brand's own site three pages at a time
+(the homepage and the next two in the sitemap's order; then the three after
+them, when the person asks for more), each with fixed rules: no model, the
+same result for the same page. This skill reports what is wrong on those
+pages and how each scores, checks whether AI bots can reach the site, audits
+the homepage in detail, and measures its loading speed with Google PageSpeed
+Insights. The crawl costs nothing from the research allowance. It covers the
+brand's own site only, and three pages are a sample: always say which pages
+were checked and how many the sitemap lists.
 
 **Question to send:** `Can the site of <brand> be read and quoted?`
+
+## The person asks for more pages
+
+"Next pages", "check more", or a yes to the offer at the end: send one call,
+`research view=site_crawl` with `batch` set to `next_batch` of the last crawl
+result, and nothing else. When it answers `running`, wait its
+`retry_after_seconds` and send the same call again. Report only the crawl
+parts of the deliverable: the pages checked, the top findings, the page
+scores, the pages that could not be read. Then say in one line which findings
+the earlier pages had too, and offer the next three while `next_batch` is
+there. Send one batch a message, even when the person asks for ten pages or
+the whole site: say that Yozigo checks three at a time, and give these three.
 
 ## Steps
 
 1. **First batch, four calls**, with the brand:
    - `list_my_brands`
    - `get_ai_traffic view=crawlers`
-   - `research view=site_crawl`. This starts the crawl, or returns the one
-     finished in the last day. A new crawl usually answers `running`.
+   - `research view=site_crawl`, with no `batch`. This checks the first three
+     pages, or returns the result of the last day. It may answer `running`.
    - `research view=page_speed` with `domain`. Google takes ten to thirty
      seconds to load the page, so this call usually answers `running` too.
 
@@ -119,9 +132,8 @@ more than fifty pages is covered in part: say how many pages were checked.
    for more detail or more rows.
 
    One call is left after that, and it belongs to the crawl while the crawl is
-   still `running`: the crawl is the main part of the audit. Wait the
-   `retry_after_seconds` of the newest crawl answer (it is an estimate of when
-   the crawl ends, up to a minute) and send it once more. When the crawl is
+   still `running`. Wait the `retry_after_seconds` of the newest crawl answer
+   (it is an estimate of when the crawl ends) and send it once more. When the crawl is
    already in, use the call for another part that is still `running`. If the
    crawl is still running at the end, report how many pages are checked so far
    (`pages_done` of `pages_planned`), report nothing about the site's
@@ -138,7 +150,10 @@ more than fifty pages is covered in part: say how many pages were checked.
    of M".
 
 5. **Read the crawl.** In `totals`: `pages_crawled`, `pages_failed`,
-   `pages_planned`, `pages_in_sitemap`, `site_score` (the site-wide checks),
+   `pages_planned`, `first_page` and `last_page` (their places in the site's
+   list, the homepage being 1), `next_batch` (there while more pages are
+   left), `pages_in_sitemap`, `site_score` (the site-wide checks, with the
+   first three pages only),
    `average_page_score`, `lowest_pages` (each with its score), `failed_pages`
    (each with the reason), `crawled_at`, and how many findings there are at
    each severity. Each row is one check that failed:
@@ -178,13 +193,13 @@ more than fifty pages is covered in part: say how many pages were checked.
 
 ## Deliverable
 
-- **In short.** Two sentences: how many pages were checked on which date,
-  the site score and the average page score, and the one finding that
-  touches the most pages.
+- **In short.** Two sentences: which pages were checked on which date, out
+  of how many in the sitemap, the site score and the average page score, and
+  the one finding that touches the most of them.
 - **Can AI read the site.** The access checks that failed, or one line saying
   all passed, or that the check did not run. AI bots seen in the window, how
   many crawls, and how many bots robots.txt blocks.
-- **Top findings across the site**, the first ten rows in the server's order:
+- **Top findings on the pages checked**, the first ten rows in the server's order:
 
   | Finding | Severity | Pages affected | Why it matters | Fix | Example pages |
   | --- | --- | --- | --- | --- | --- |
@@ -192,7 +207,7 @@ more than fifty pages is covered in part: say how many pages were checked.
   "Pages affected" is "whole site" for a site-wide check. "Why it matters" is
   the row's `issue` in plain words. Then one line with the number of findings
   at each severity.
-- **Lowest pages.** The pages with the lowest scores:
+- **Page scores.** Every page checked, lowest first (`lowest_pages`):
 
   | Page | Score |
   | --- | --- |
@@ -221,15 +236,17 @@ Then offer one step, the first of these that applies:
 1. something is pending: fetch it;
 2. an access check failed: `generate_fix` with the view that matches it
    (`view=robots`, `view=llms_txt` or `view=schema`);
-3. otherwise: a detailed audit (`audit view=live`) of the lowest page in the
+3. `next_batch` is there: check the next three pages;
+4. otherwise: a detailed audit (`audit view=live`) of the lowest page in the
    crawl, to get its full list of fixes.
 
 ## What not to do
 
 - Do not call the crawl an audit of the whole site when the sitemap lists
   more pages than were checked. Say how many were.
-- Do not report a problem as site-wide unless its row says `scope` is `site`
-  or it touches every page checked.
+- Do not report a problem as site-wide unless its row says `scope` is `site`.
+  One that touches all three pages is "on all three pages checked".
+- Do not send the next batch on your own: only when the person asks.
 - Do not call a lab figure what visitors experience, and do not state a speed
   figure that is not in a row.
 - Do not quote a fix that is not in the rows.
@@ -246,7 +263,11 @@ Then offer one step, the first of these that applies:
 - **The crawl answers `busy`.** Yozigo is crawling other sites right now. If
   a call is left, send it once more; otherwise say so and offer to start the
   crawl as the next step.
-- **The crawl answers that the account has reached its crawls for today.**
+- **The crawl answers that another batch is being checked.** Yozigo does one
+  batch at a time. Wait and send the same call again if a call is left.
+- **The crawl answers that no page is left.** Say that every page in the
+  site's list was checked.
+- **The crawl answers that the account has reached its limit for today.**
   Pass that on. When an older crawl comes back with it, report it with its
   date and say it is the last finished one.
 - **The crawl did not finish** (the result says why). Say so, describe no
