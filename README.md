@@ -8,7 +8,9 @@ who they name instead, and which websites they cite. Then what to write and
 what to fix, for both.
 
 The skills are plain [agent skills](https://agentskills.io): one folder per
-skill with a `SKILL.md`. The same files run in Claude Code, ChatGPT and Codex.
+skill with a `SKILL.md`. Setup for each place is below: [Claude Code](#claude-code),
+[claude.ai](#claudeai), [ChatGPT](#chatgpt-chatgptcom) and
+[Codex and other agents](#codex-and-other-agents).
 
 ## What you need
 
@@ -38,12 +40,57 @@ claude plugin marketplace add /path/to/seo-geo-skills
 claude plugin install yozigo@yozigo
 ```
 
-### ChatGPT
+### claude.ai
 
-Add Yozigo as a custom connector with the address `https://mcp.yozigo.ai/mcp`
-and sign in with your Yozigo account. Then add the skills you want from
-`plugins/yozigo/skills/`. Each skill folder ships an `agents/openai.yaml` that
-names the connector it depends on.
+Plugins work in web chat on every plan.
+
+1. Turn on code execution, which skills need: **Settings > Capabilities**.
+2. Open **Customize > Plugins**, choose **Add > Add marketplace > Add from a
+   repository**, enter `yozigo/seo-geo-skills`, then add the **Yozigo** plugin.
+3. Open **Customize > Connectors**. If Yozigo is not listed, choose
+   **+ Add > Add custom connector** and enter `https://mcp.yozigo.ai/mcp`.
+   Sign in with your Yozigo account.
+4. In a new chat, open **+ > Connectors**, switch Yozigo on, and ask: "What
+   should example.com do first?", with your own website
+
+On Team and Enterprise, an owner adds the connector first, in **Organization
+settings > Connectors**; each member then connects their own account. A free
+Claude account can hold one custom connector.
+
+The `seo-geo-strategist` agent does not run in web chat. Use Claude Code or
+Cowork for the full review, or start with the action plan skill.
+
+Claude's own guides: [plugins](https://support.claude.com/en/articles/13837440-use-plugins-in-claude),
+[custom connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+
+### ChatGPT (chatgpt.com)
+
+OpenAI offers custom servers and skill uploads on **ChatGPT Business,
+Enterprise and Edu**, on the web. It does not list Free, Plus or Pro for them.
+On Business, only an admin or owner can add the server; on Enterprise and Edu,
+an admin can allow members to.
+
+1. **Connect Yozigo.** Open **Plugins**, press **+**, and choose **Add custom
+   MCP server**. Name it `Yozigo`, enter `https://mcp.yozigo.ai/mcp`, choose
+   OAuth as the sign-in, accept the notice, and choose **Create as a plugin**.
+   Install it and sign in with your Yozigo account.
+2. **Add the skills.** Download this repository (**Code > Download ZIP**) and
+   unzip it. Each folder in `plugins/yozigo/skills/` is one skill: zip the
+   folder you want. In ChatGPT, open **Plugins > Plugin Directory > Skills**,
+   then **Add > Upload from your computer**. Start with `action-plan`,
+   `keyword-research` and `ai-visibility`. ChatGPT scans a skill before you
+   can use it.
+3. **Ask.** Start a new chat, type `@`, choose Yozigo, and ask: "What should
+   example.com do first?", with your own website
+
+The `seo-geo-strategist` agent is for Claude Code and Cowork and is not
+part of the ChatGPT setup.
+
+OpenAI's own guides: [custom MCP servers](https://help.openai.com/en/articles/12584461-developer-mode-and-full-mcp-connectors-in-chatgpt-beta),
+[skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt).
+
+Menu names on both sites were checked against these guides on 28 December 2026
+and can change.
 
 ### Codex and other agents
 
@@ -90,7 +137,7 @@ ChatGPT and claude.ai ask in their own way the first time a tool runs; choose
 
 There is also a `seo-geo-strategist` agent in Claude Code and Cowork for a full
 SEO and GEO review in one report: ask for "a full SEO and GEO review of
-<website>".
+example.com".
 
 ## What the skills will not do
 
