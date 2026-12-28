@@ -110,7 +110,8 @@ more than fifty pages is covered in part: say how many pages were checked.
    - `audit view=live` with `url` set to the homepage and `limit=30`, so
      that every check comes back. Use `https://` and the brand's domain.
    - `research view=site_crawl` again, unless step 1 returned the finished
-     crawl.
+     crawl. If step 1 answered `running`, wait its `retry_after_seconds`
+     before you send this batch.
    - `research view=page_speed` with the same `domain`, unless step 1
      already returned figures or said that speed is not switched on.
 
@@ -118,9 +119,13 @@ more than fifty pages is covered in part: say how many pages were checked.
    homepage, and measure the speed of that page: pass it as `url` on both
    speed calls.
 
-3. **One call is left.** If the crawl still answers `running`, wait
-   `retry_after_seconds` and send `research view=site_crawl` once more. If
-   it is still running after that, report how many pages are checked so far
+3. **One call is left, and it belongs to the crawl.** Do not write the report
+   while the crawl answers `running` and this call is unspent: the crawl is
+   the main part of the audit. Wait the `retry_after_seconds` of the newest
+   crawl answer (it is an estimate of when the crawl ends, up to a minute),
+   then send `research view=site_crawl` once more. Do not spend this call on
+   the homepage audit, the access check or the speed result. If the crawl is
+   still running after that, report how many pages are checked so far
    (`pages_done` of `pages_planned`), report nothing about the site's
    problems, and offer to fetch the result as the next step. The crawl keeps
    running, and its result is kept for a day. Anything else still pending
