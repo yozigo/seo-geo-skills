@@ -2,10 +2,11 @@
 name: competitor-analysis
 description: >
   Compare a brand with its competitors in AI answers and on Google, and find
-  where a rival wins. Use when the person asks who their competitors are in AI
-  answers, why AI recommends a competitor over them, about share of voice,
-  which keywords competitors rank for that they do not, or wants a battlecard
-  for one rival.
+  where a rival wins. Also finds the competitors of any website on Google,
+  with their keywords and backlinks. Use when the person asks who their
+  competitors are, why AI recommends a competitor over them, about share of
+  voice, which keywords competitors rank for that they do not, who competes
+  with a given domain, or wants a battlecard for one rival.
 argument-hint: "[your brand] [competitor name or domain]"
 allowed-tools:
   - mcp__plugin_yozigo_yozigo__list_my_brands
@@ -117,39 +118,99 @@ empty or still literal, take both from the person's message.
    left out as the result words them.
 
    A rival that Yozigo does not track has no row in the landscape, the
-   scorecard or the gap. Follow "A website Yozigo does not track" for it.
+   scorecard or the gap. Follow "Any website on Google" for it.
 
-6. **See where the rival wins in AI answers**, in a second batch:
-   `get_competitor view=gap` with `competitor` set to the rival's name. It returns the prompts
-   where AI names the rival and not the brand, the sites behind those
-   answers, and in `totals.by_engine` the share of answers naming the rival
-   (`rival_pct`) and the brand (`you_pct`) on each engine.
+6. **A second batch of two calls.**
+   - `get_competitor view=gap` with `competitor` set to the rival's name. It
+     returns the prompts where AI names the rival and not the brand, the
+     sites behind those answers, and in `totals.by_engine` the share of
+     answers naming the rival (`rival_pct`) and the brand (`you_pct`) on each
+     engine.
+   - `research view=competitors` with `domain` set to the brand's own
+     website. It returns the sites that rank on Google for the same searches
+     as the brand, whether Yozigo tracks them or not: `competitor`,
+     `shared_keywords`, `organic_keywords`, `organic_traffic`,
+     `referring_domains`, `domain_rank`. Sites here that are not in the
+     scorecard are competitors on Google the brand does not track yet.
 
-## A website Yozigo does not track
+## Any website on Google
 
-When the person names a site that is not a tracked competitor, or asks how
-any website does on Google, Yozigo can look that site up on Google. It cannot
-say how AI answers treat an untracked brand.
+When the person names a website that is not a tracked competitor, or asks
+who competes with any domain, Yozigo finds that site's competitors on Google
+and compares them, with keywords and backlinks. It cannot say how AI answers
+treat a brand it does not track. Call the website the person named "the
+site".
 
-1. **One batch of two calls**, with the brand: `list_my_brands`, and
-   `research view=site_lookup` with `domain` set to the site. Set `country`
-   when the person named one. The lookup is fetched once and kept; it uses
-   the account's research allowance (see the rule on it below).
-2. **If `totals.status` is `running`**, wait `retry_after_seconds` and send
-   the same call again, up to twice.
-3. **Read the result.** `totals` holds `organic_traffic`, `organic_keywords`,
-   `backlinks`, `referring_domains`, `domain_rank`, `keywords_ranked`,
-   `top_pages`, `country` and `data_as_of`. Rows are the site's keywords with
-   `google_position`, `search_volume`, `traffic`, `difficulty`, `cpc` and the
-   ranking `url`. A part named in `totals.not_loaded` is missing, not zero.
-4. **Report** the site's size on Google, its first keywords in the server's
-   order, and its top pages, with the country and date. Say that this is the
-   Google side only. When the person asked who links to the site, add
-   `research view=backlinks` with the same `domain` to the batch in step 1:
-   its rows are the linking sites, strongest first. Then offer one step:
-   `get_seo view=scorecard` to set it beside the brand's own figures, or, to
-   have AI answers compared too, adding the site as a tracked competitor with
-   the `setup` skill.
+1. **One batch of three calls**, with the brand on each.
+   - `list_my_brands`
+   - `research view=competitors` with `domain` set to the site
+   - `research view=site_lookup` with `domain` set to the site and `limit=100`
+
+   Set `country` on both research calls when the person named one. Each is
+   fetched once and kept; a site nobody has looked up before uses the
+   account's research allowance (see the rule on it below).
+
+2. **Pick the competitor to study.** The one the person named, if it is in
+   the competitor rows. Otherwise the first row that is a business like the
+   site. The list is built from shared Google results, so it can hold a
+   directory, a marketplace or a site many times larger: say which rows are
+   which, and do not call such a row a rival.
+
+3. **A second batch of two calls.**
+   - `research view=site_lookup` with `domain` set to that competitor and
+     `limit=100`
+   - `research view=backlinks` with `domain` set to the site
+
+4. **If `totals.status` is `running`** on a call, send the same call again
+   after `retry_after_seconds` while calls are left (eight in all). The
+   competitor list comes back as soon as it is there: when
+   `totals.not_loaded` names the linking sites or domain rank of the
+   competitors, those figures are still being fetched. Report the rows
+   without them and say so; they are there on the next run.
+
+5. **Read the results.**
+   - Competitor rows: `competitor`, `shared_keywords` (searches where both
+     rank), `organic_keywords`, `organic_traffic`, `referring_domains`,
+     `domain_rank` (0 to 100, higher is stronger).
+   - Each site lookup: `totals` holds `organic_traffic`, `organic_keywords`,
+     `backlinks`, `referring_domains`, `domain_rank`, `country` and
+     `data_as_of`; rows are that site's keywords with `google_position`,
+     `search_volume`, `traffic`, `difficulty` and the ranking `url`. The rows
+     are the site's first hundred keywords by visits, not all of them.
+   - Backlink rows: the sites linking to the site, strongest first.
+   - A part named in `totals.not_loaded` is missing, not zero.
+
+6. **Work out the gaps from the two keyword lists**, and say they come from
+   each site's first hundred keywords:
+   - **Keyword gaps:** keywords where the competitor's `google_position` is
+     10 or better and that are not in the site's list.
+   - **Near misses:** keywords in the site's own list at position 4 to 20.
+     These are the closest to more visits.
+   - **Backlink gap:** the two sites' `referring_domains` and `domain_rank`
+     side by side.
+
+### Deliverable for any website
+
+1. **Who competes with the site on Google**, one row per competitor returned,
+   in the server's order:
+
+   | Competitor | Keywords shared | Keywords it ranks for | Visits / mo | Linking sites | Domain rank |
+   | --- | --- | --- | --- | --- | --- |
+
+2. **The site and the competitor side by side:** visits a month, keywords,
+   backlinks, linking sites, domain rank, with the country and date.
+3. **Keyword gaps.** Keyword, searches a month, difficulty, the competitor's
+   position, the page of the competitor that ranks.
+4. **Near misses.** Keyword, searches a month, the site's position, the page.
+5. **Backlinks.** The gap in linking sites, and the site's strongest linking
+   sites.
+6. **Verdict**, in two or three sentences: where the competitor is ahead
+   (keywords, links or both), with the figures, and the first thing to do.
+   Say that this is the Google side only.
+
+Then offer one step: the `content-brief` skill on the first keyword gap. To
+have AI answers compared too, the site is added as a tracked competitor with
+the `setup` skill: say so in one line.
 
 ## Deliverable
 
@@ -183,14 +244,17 @@ link to rivals and not the brand, for the authority side.
 
 - Do not present a raw diff of two lists. Say what the difference means.
 - Do not compare in AI answers against a site Yozigo does not track for this
-  brand. It has no AI data here; its Google side comes from the lookup above.
+  brand. It has no AI data here; its Google side comes from "Any website on
+  Google".
+- Do not call every site in the competitor list a rival. It lists sites that
+  share Google results, which includes directories and far larger sites.
 
 ## When something fails
 
 - **The rival is not tracked.** Say so, and offer
   `get_competitors view=suggested` as the next step: it lists brands AI names
   that the brand does not track yet. A competitor is added in the Yozigo app.
-  For its Google side, run "A website Yozigo does not track".
+  For its Google side, run "Any website on Google".
   `audit view=compare` can still compare one page of any public site with one
   of the brand's pages.
 - **The scorecard shows null values.** That data is not loaded. Say which side
@@ -217,7 +281,7 @@ link to rivals and not the brand, for the authority side.
 8. **Keep the server's order.** Rows arrive ranked by rule. Choose from the top and explain the choice. Do not re-rank and do not attach a score of your own.
 9. **Write for a marketer who has never seen Yozigo.** Open with the answer in one or two sentences. Then at most one table per section, ten rows unless they asked for more, with column names in plain words ("Searches a month", not `search_volume`) and the unit in the heading. The first time a measure appears, say in a few words what it means and which way is good ("difficulty, 0 to 100, higher is harder to rank for"). After the figures say what they mean for this brand and what to do about it. No field names, tool names or ids in the reply. Results end with a line starting "Shown to the user:", and some carry a note, that ask for a reply of about two sentences because a Yozigo panel shows the rows. In ChatGPT and claude.ai follow it for the rows a panel shows, and still write the parts of the deliverable that no panel shows: the verdict, the reasons, an outline. In a terminal (Claude Code) no panel is drawn: ignore that line and that note, and write the deliverable in full.
 10. **Only the `setup` skill changes the account**, and only after the person has seen the exact list and said yes: a brand, competitors, questions to track, the first check. Every other skill reads. When another skill's plan needs such a change, offer the `setup` skill as the next step.
-11. **New research data has an allowance.** `research view=keyword_ideas`, `view=site_lookup` and `view=backlinks` fetch data Yozigo does not hold yet, once, inside the account's research allowance; data Yozigo already holds costs nothing. Read `totals.allowance.state` in the result. Anything other than `ok` means nothing new was fetched: pass on what the result's note says, call the rows stored data, and do not send that view again in this message. Parts named in `totals.not_loaded` are missing, not zero. Never state the allowance as money.
+11. **New research data has an allowance.** `research view=keyword_ideas`, `view=site_lookup`, `view=backlinks`, `view=competitors` and `view=serp` fetch data Yozigo does not hold yet, once, inside the account's research allowance; data Yozigo already holds costs nothing, and so do `view=site_crawl`, `view=page_speed` and `view=site_issues`. Read `totals.allowance.state` in the result. Anything other than `ok` means nothing new was fetched: pass on what the result's note says, call the rows stored data, and do not send that view again in this message. Parts named in `totals.not_loaded` are missing, not zero. Never state the allowance as money.
 12. **Close with one next step** that you can run here, and run it after a yes. Never close with a menu. A step that names another Yozigo skill runs that skill if it is installed (in Claude Code, `/yozigo:<name>`); if it is not, make the call the result names for that step.
 
 **Connect steps.** No Yozigo account yet: create one at https://accounts.yozigo.ai/signup (an existing account signs in at https://accounts.yozigo.ai/login). Then connect. Claude Code: the Yozigo plugin adds the server; without the plugin, `claude mcp add --transport http yozigo https://mcp.yozigo.ai/mcp`. Either way, run `/mcp` and sign in. ChatGPT and claude.ai: add a custom connector with the address `https://mcp.yozigo.ai/mcp`. Signing in uses the person's own Yozigo account; there is no key to paste. Once connected, the brand, its competitors and its questions are set up here in the chat.

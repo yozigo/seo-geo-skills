@@ -82,13 +82,14 @@ allowed-tools:
 **Input:** `$ARGUMENTS` is the website, or one page URL. If it is empty or
 still literal, take it from the person's message.
 
-**What this is, and is not.** Yozigo scores one page per call with fixed
-rules. This skill audits the homepage and one more page in one run, measures
-the homepage's loading speed with Google PageSpeed Insights, and offers the
-next pages after that. It is not a crawl of the whole site: say so in the
-report. Where Yozigo holds stored audits of more of the brand's pages,
-`research view=site_issues` sums them up, and the skill offers it as a next
-step.
+**What this is.** Yozigo crawls up to fifty pages of the brand's own site
+(the homepage, then the pages in the sitemap's order) and checks each with
+fixed rules: no model, the same result for the same page. This skill reports
+what repeats across those pages and which pages score lowest, checks whether
+AI bots can reach the site, audits the homepage in detail, and measures its
+loading speed with Google PageSpeed Insights. The crawl costs nothing from
+the research allowance. It covers the brand's own site only, and a site with
+more than fifty pages is covered in part: say how many pages were checked.
 
 **Question to send:** `Can the site of <brand> be read and quoted?`
 
@@ -97,31 +98,34 @@ step.
 1. **First batch, four calls**, with the brand:
    - `list_my_brands`
    - `get_ai_traffic view=crawlers`
-   - `get_seo view=top_pages`
-   - `research view=page_speed` with `domain`. Google takes ten to thirty seconds to
-     load the page, so this call usually answers `running`: it is sent first
-     so that the measurement is done by the time step 2 asks again.
+   - `research view=site_crawl`. This starts the crawl, or returns the one
+     finished in the last day. A new crawl usually answers `running`.
+   - `research view=page_speed` with `domain`. Google takes ten to thirty
+     seconds to load the page, so this call usually answers `running` too.
 
-2. **Second batch, four calls.** Give the two `view=live` calls `limit=30` so
-   that every check comes back:
+   Both are sent first so that they are done by the time step 2 asks again.
+
+2. **Second batch, four calls:**
    - `audit view=ai_access` with `domain`
-   - `audit view=live` with `url` set to the homepage. Write the address the
-     way the top pages result writes it (with or without `www`). With no top
-     pages, use `https://` and the brand's domain.
-   - `audit view=live` for the first row of the top pages result that is not
-     the homepage. Its address is in `page`.
-   - `research view=page_speed` with the same `domain` as in step 1, unless step 1
+   - `audit view=live` with `url` set to the homepage and `limit=30`, so
+     that every check comes back. Use `https://` and the brand's domain.
+   - `research view=site_crawl` again, unless step 1 returned the finished
+     crawl.
+   - `research view=page_speed` with the same `domain`, unless step 1
      already returned figures or said that speed is not switched on.
 
-   If the person gave one page URL, audit that page in place of the second
-   page, and measure the speed of that page: pass it as `url` on both speed
-   calls.
+   If the person gave one page URL, audit that page in place of the
+   homepage, and measure the speed of that page: pass it as `url` on both
+   speed calls.
 
-3. **No call is left after these eight.** Anything still pending stays
-   pending: an access check that answered `busy`, an audit with no page score
-   and a `retry_after_seconds`, a speed result still `running`. Yozigo keeps
-   a running audit and a speed measurement for a short time, so the next
-   message can fetch them.
+3. **One call is left.** If the crawl still answers `running`, wait
+   `retry_after_seconds` and send `research view=site_crawl` once more. If
+   it is still running after that, report how many pages are checked so far
+   (`pages_done` of `pages_planned`), report nothing about the site's
+   problems, and offer to fetch the result as the next step. The crawl keeps
+   running, and its result is kept for a day. Anything else still pending
+   stays pending: an access check that answered `busy`, a speed result still
+   `running`.
 
 4. **Read access first.** In the `ai_access` result every row is one check and
    says whether it passed. A check that passed and still carries an `issue`
@@ -131,20 +135,30 @@ step.
    bot each. If `showing` says more bots exist than the rows hold, say "top N
    of M".
 
-5. **Read each page audit.** `totals.page_score`, the score per category, and
-   the rows. Each row is a check with `action` (Fix is a failed check, Improve
-   is a passed check that still loses points), `points_lost`, `issue` and
-   `fix`. Rows come in the server's order: Fix rows first, then Improve rows,
-   each by points lost.
-   - `totals.site_score` is there only when the site checks finished. Take it
-     from any audit that has it.
+5. **Read the crawl.** In `totals`: `pages_crawled`, `pages_failed`,
+   `pages_planned`, `pages_in_sitemap`, `site_score` (the site-wide checks),
+   `average_page_score`, `lowest_pages` (each with its score), `failed_pages`
+   (each with the reason), `crawled_at`, and how many findings there are at
+   each severity. Each row is one check that failed:
+   - `check_name`, `severity`, `issue`, `fix`, and `points_lost` (the average
+     on the pages it failed on);
+   - `scope` is `pages` with `pages_affected` and up to three
+     `example_pages`, or `site` for a check of the whole site (robots.txt,
+     sitemap, llms.txt, HTTPS).
+
+   Rows come in the server's order: by how many pages a finding touches, then
+   by points lost. A page in `failed_pages` could not be read; it is in no
+   score and no count. Pass on every note: that the sitemap lists more pages
+   than were checked, that only the homepage was found, that the crawl ended
+   early and why.
+
+6. **Read the homepage audit.** `totals.page_score`, the score per category,
+   and the rows. Each row is a check with `action` (Fix is a failed check,
+   Improve is a passed check that still loses points), `points_lost`, `issue`
+   and `fix`, in the server's order.
    - A result with a page score whose status is still running has finished
      the page checks and not the site checks. Report the page score.
    - A row whose `fix` is empty has no fix text. Say so; do not write one.
-
-6. **Look for the same failed check on both audited pages.** It may sit in a
-   shared page template; that is a guess, so say it as one. Do not extend it
-   to pages you did not audit.
 
 7. **Read the speed result.** `totals.performance_score` is Google's lab
    score out of 100 for a mobile load. Each row is one figure: `metric_name`,
@@ -160,17 +174,27 @@ step.
 
 ## Deliverable
 
+- **In short.** Two sentences: how many pages were checked on which date,
+  the site score and the average page score, and the one finding that
+  touches the most pages.
 - **Can AI read the site.** The access checks that failed, or one line saying
   all passed, or that the check did not run. AI bots seen in the window, how
   many crawls, and how many bots robots.txt blocks.
-- **Scores.** The site score, and:
+- **Top findings across the site**, the first ten rows in the server's order:
 
-  | Page | Score | Weakest category |
-  | --- | --- | --- |
+  | Finding | Severity | Pages affected | Why it matters | Fix | Example pages |
+  | --- | --- | --- | --- | --- | --- |
 
-- **On both pages.** The failed checks the two audited pages share: the
-  check, points lost per page, what to change. Leave the section out when
-  there is none.
+  "Pages affected" is "whole site" for a site-wide check. "Why it matters" is
+  the row's `issue` in plain words. Then one line with the number of findings
+  at each severity.
+- **Lowest pages.** The pages with the lowest scores:
+
+  | Page | Score |
+  | --- | --- |
+
+- **Pages that could not be read**, with the reason for each. Leave the
+  section out when there is none.
 - **Speed.** The page measured and the date. The performance score, the Core
   Web Vitals verdict when there is one, then:
 
@@ -180,43 +204,54 @@ step.
   Then Google's fixes from `top_fixes`, each with the time it is estimated to
   save. Leave the table out when speed is pending or not switched on, and say
   which.
-- **Page by page.** For each page, its first three rows in the server's
-  order: the check, points lost, the issue, the fix.
-- **What was not checked.** How many pages were audited, anything still
-  pending, and that speed was measured for one page only. When the speed
-  result says speed is not switched on, say that loading speed is not
-  measured here, and state no speed figure.
+- **The homepage in detail.** Its score and its first three rows in the
+  server's order: the check, points lost, the issue, the fix.
+- **What was not checked.** Pages planned and not reached, pages the sitemap
+  lists beyond the ones checked, anything still pending, and that speed was
+  measured for one page only. When the speed result says speed is not
+  switched on, say that loading speed is not measured here, and state no
+  speed figure.
 
 Then offer one step, the first of these that applies:
 
 1. something is pending: fetch it;
 2. an access check failed: `generate_fix` with the view that matches it
    (`view=robots`, `view=llms_txt` or `view=schema`);
-3. more top pages are left: audit the next ones, up to three;
-4. otherwise: `research view=site_issues`, the problems repeated across the pages
-   Yozigo holds stored audits for. It answers that nothing is stored when the
-   brand's pages were never audited in the Yozigo app; pass that on as it is.
+3. otherwise: a detailed audit (`audit view=live`) of the lowest page in the
+   crawl, to get its full list of fixes.
 
 ## What not to do
 
-- Do not call a two-page audit a site audit without saying how many pages it
-  covers.
+- Do not call the crawl an audit of the whole site when the sitemap lists
+  more pages than were checked. Say how many were.
+- Do not report a problem as site-wide unless its row says `scope` is `site`
+  or it touches every page checked.
 - Do not call a lab figure what visitors experience, and do not state a speed
   figure that is not in a row.
 - Do not quote a fix that is not in the rows.
 - Do not fetch pages yourself to extend the audit.
-- Do not merge the pages' rows into one ranking of your own.
+- Do not re-rank the findings or merge them with the homepage's rows.
 
 ## When something fails
 
-- **No top pages are stored.** Audit the homepage only and say so. SEO data is
-  loaded from SEO Research in the Yozigo app.
+- **The crawl answers that it is not switched on, or the server does not
+  know `view=site_crawl`.** Say that the site crawl is not available here,
+  report the homepage audit, access and speed, and say plainly that one page
+  was audited. Offer `research view=site_issues`, which sums up the audits
+  Yozigo already stores.
+- **The crawl answers that the account has reached its crawls for today.**
+  Pass that on. When an older crawl comes back with it, report it with its
+  date and say it is the last finished one.
+- **The crawl did not finish** (the result says why). Say so, describe no
+  site-wide problem, and report the rest.
+- **Only the homepage was found.** The site has no sitemap Yozigo could
+  read. Say so as a finding: a sitemap is how crawlers find the pages.
 - **The crawlers result is empty.** Read `empty_reason`: the crawl tracker may
   not be connected. That is a setup finding, not a sign that no bot came.
 - **A page cannot be fetched.** Report it as a finding for that page.
 - **An audit answers that too many audits are running, or that the daily
   limit is reached.** That is Yozigo's limit, not a finding about the page.
-  Name the pages not audited and offer to run them next.
+  Name what was not audited and offer to run it next.
 - **The access check did not run.** Say so plainly, say that reach is
   therefore unknown, and offer it as the next step.
 - **Google could not load the page for the speed measurement.** The result
@@ -244,7 +279,7 @@ Then offer one step, the first of these that applies:
 8. **Keep the server's order.** Rows arrive ranked by rule. Choose from the top and explain the choice. Do not re-rank and do not attach a score of your own.
 9. **Write for a marketer who has never seen Yozigo.** Open with the answer in one or two sentences. Then at most one table per section, ten rows unless they asked for more, with column names in plain words ("Searches a month", not `search_volume`) and the unit in the heading. The first time a measure appears, say in a few words what it means and which way is good ("difficulty, 0 to 100, higher is harder to rank for"). After the figures say what they mean for this brand and what to do about it. No field names, tool names or ids in the reply. Results end with a line starting "Shown to the user:", and some carry a note, that ask for a reply of about two sentences because a Yozigo panel shows the rows. In ChatGPT and claude.ai follow it for the rows a panel shows, and still write the parts of the deliverable that no panel shows: the verdict, the reasons, an outline. In a terminal (Claude Code) no panel is drawn: ignore that line and that note, and write the deliverable in full.
 10. **Only the `setup` skill changes the account**, and only after the person has seen the exact list and said yes: a brand, competitors, questions to track, the first check. Every other skill reads. When another skill's plan needs such a change, offer the `setup` skill as the next step.
-11. **New research data has an allowance.** `research view=keyword_ideas`, `view=site_lookup` and `view=backlinks` fetch data Yozigo does not hold yet, once, inside the account's research allowance; data Yozigo already holds costs nothing. Read `totals.allowance.state` in the result. Anything other than `ok` means nothing new was fetched: pass on what the result's note says, call the rows stored data, and do not send that view again in this message. Parts named in `totals.not_loaded` are missing, not zero. Never state the allowance as money.
+11. **New research data has an allowance.** `research view=keyword_ideas`, `view=site_lookup`, `view=backlinks`, `view=competitors` and `view=serp` fetch data Yozigo does not hold yet, once, inside the account's research allowance; data Yozigo already holds costs nothing, and so do `view=site_crawl`, `view=page_speed` and `view=site_issues`. Read `totals.allowance.state` in the result. Anything other than `ok` means nothing new was fetched: pass on what the result's note says, call the rows stored data, and do not send that view again in this message. Parts named in `totals.not_loaded` are missing, not zero. Never state the allowance as money.
 12. **Close with one next step** that you can run here, and run it after a yes. Never close with a menu. A step that names another Yozigo skill runs that skill if it is installed (in Claude Code, `/yozigo:<name>`); if it is not, make the call the result names for that step.
 
 **Connect steps.** No Yozigo account yet: create one at https://accounts.yozigo.ai/signup (an existing account signs in at https://accounts.yozigo.ai/login). Then connect. Claude Code: the Yozigo plugin adds the server; without the plugin, `claude mcp add --transport http yozigo https://mcp.yozigo.ai/mcp`. Either way, run `/mcp` and sign in. ChatGPT and claude.ai: add a custom connector with the address `https://mcp.yozigo.ai/mcp`. Signing in uses the person's own Yozigo account; there is no key to paste. Once connected, the brand, its competitors and its questions are set up here in the chat.

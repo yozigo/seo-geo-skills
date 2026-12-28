@@ -136,15 +136,31 @@ Never fill a gap in either with estimates.
 of" date and where the rows came from. Give the seed's own searches a month
 and difficulty when the result holds them.
 
-| Keyword | Searches / mo | Difficulty | Cost per click | Intent |
-| --- | --- | --- | --- | --- |
+| Keyword | Searches / mo | Difficulty | Cost per click | Intent | Page |
+| --- | --- | --- | --- | --- | --- |
 
-Then in prose: which rows to start with and why, in the order the server
-gave; the questions worth tracking in AI; and, when the allowance state is
-not `ok`, what the result's note says. These rows do not say who ranks: do
-not name a competitor for them. Then offer one step: the same seed with
-`sort=difficulty` if the person wants the easiest, or the `content-brief`
-skill on the first suggested question.
+- **Intent** is the result's own label: informational (wants to learn),
+  commercial (comparing options), transactional (ready to buy or sign up),
+  navigational (looking for one site). Say once what the four mean. Where a
+  row has no label, read it from the wording and mark it "(my reading)".
+- **Page** is the page that row belongs on, from the grouping below.
+
+**Pages to build.** Group the rows that one page could serve: the same
+intent and the same thing being asked. Name each group after the page you
+would build ("Best AI visibility tools: comparison page", "AI visibility
+checker: free tool page"), and list its three to eight keywords with their
+searches a month added up. Say that the grouping is yours and the figures
+are Yozigo's. A keyword that fits no group stands alone; do not force it.
+
+Then in prose: which page to build first and why, naming the figure that
+decides it ("1,600 searches a month at difficulty 13, and people comparing
+tools"); what to leave for later and why (hard keywords, or searches that do
+not fit the business); the questions worth tracking in AI; and, when the
+allowance state is not `ok`, what the result's note says. Keep the rows in
+the order the server gave inside each group. These rows do not say who
+ranks: do not name a competitor for them. Then offer one step: the
+`content-brief` skill for the first page, or the same seed with
+`sort=difficulty` if the person asked for the easiest.
 
 ## Steps
 
@@ -243,7 +259,7 @@ Then offer one step: the `content-brief` skill on the first group's prompt.
 8. **Keep the server's order.** Rows arrive ranked by rule. Choose from the top and explain the choice. Do not re-rank and do not attach a score of your own.
 9. **Write for a marketer who has never seen Yozigo.** Open with the answer in one or two sentences. Then at most one table per section, ten rows unless they asked for more, with column names in plain words ("Searches a month", not `search_volume`) and the unit in the heading. The first time a measure appears, say in a few words what it means and which way is good ("difficulty, 0 to 100, higher is harder to rank for"). After the figures say what they mean for this brand and what to do about it. No field names, tool names or ids in the reply. Results end with a line starting "Shown to the user:", and some carry a note, that ask for a reply of about two sentences because a Yozigo panel shows the rows. In ChatGPT and claude.ai follow it for the rows a panel shows, and still write the parts of the deliverable that no panel shows: the verdict, the reasons, an outline. In a terminal (Claude Code) no panel is drawn: ignore that line and that note, and write the deliverable in full.
 10. **Only the `setup` skill changes the account**, and only after the person has seen the exact list and said yes: a brand, competitors, questions to track, the first check. Every other skill reads. When another skill's plan needs such a change, offer the `setup` skill as the next step.
-11. **New research data has an allowance.** `research view=keyword_ideas`, `view=site_lookup` and `view=backlinks` fetch data Yozigo does not hold yet, once, inside the account's research allowance; data Yozigo already holds costs nothing. Read `totals.allowance.state` in the result. Anything other than `ok` means nothing new was fetched: pass on what the result's note says, call the rows stored data, and do not send that view again in this message. Parts named in `totals.not_loaded` are missing, not zero. Never state the allowance as money.
+11. **New research data has an allowance.** `research view=keyword_ideas`, `view=site_lookup`, `view=backlinks`, `view=competitors` and `view=serp` fetch data Yozigo does not hold yet, once, inside the account's research allowance; data Yozigo already holds costs nothing, and so do `view=site_crawl`, `view=page_speed` and `view=site_issues`. Read `totals.allowance.state` in the result. Anything other than `ok` means nothing new was fetched: pass on what the result's note says, call the rows stored data, and do not send that view again in this message. Parts named in `totals.not_loaded` are missing, not zero. Never state the allowance as money.
 12. **Close with one next step** that you can run here, and run it after a yes. Never close with a menu. A step that names another Yozigo skill runs that skill if it is installed (in Claude Code, `/yozigo:<name>`); if it is not, make the call the result names for that step.
 
 **Connect steps.** No Yozigo account yet: create one at https://accounts.yozigo.ai/signup (an existing account signs in at https://accounts.yozigo.ai/login). Then connect. Claude Code: the Yozigo plugin adds the server; without the plugin, `claude mcp add --transport http yozigo https://mcp.yozigo.ai/mcp`. Either way, run `/mcp` and sign in. ChatGPT and claude.ai: add a custom connector with the address `https://mcp.yozigo.ai/mcp`. Signing in uses the person's own Yozigo account; there is no key to paste. Once connected, the brand, its competitors and its questions are set up here in the chat.

@@ -78,10 +78,10 @@ ChatGPT and claude.ai ask in their own way the first time a tool runs; choose
 | `/yozigo:action-plan <website>` | Start here. Where you stand in AI answers and the one thing to do next | yes |
 | `/yozigo:setup <website>` | Sets you up in the chat: adds your brand, lets you pick competitors and questions to track, runs the first check, loads your Google keywords and backlinks | tells you how to create one |
 | `/yozigo:ai-visibility` | Visibility per AI engine, the questions you are missing from, and what AI said | yes |
-| `/yozigo:competitor-analysis [competitor]` | You against tracked competitors in AI answers and on Google, or any website's standing and backlinks on Google | yes |
-| `/yozigo:content-brief <question>` | A brief built from what AI searches for and cites | yes |
-| `/yozigo:site-audit <website>` | Whether AI can read your key pages, how fast the homepage loads, with ranked fixes | yes |
-| `/yozigo:keyword-research [seed keyword]` | Keywords with volume and difficulty, tied to AI questions, or ideas for any seed keyword | yes |
+| `/yozigo:competitor-analysis [competitor or domain]` | You against tracked competitors in AI answers and on Google, or the competitors of any website with their keywords and backlinks | yes |
+| `/yozigo:content-brief <question>` | A brief built from Google's results page and from what AI searches for and cites, together | yes |
+| `/yozigo:site-audit <website>` | A crawl of up to 50 pages of your site: what repeats, lowest pages, whether AI can read it, how fast the homepage loads | yes |
+| `/yozigo:keyword-research [seed keyword]` | Keywords with volume and difficulty, tied to AI questions, or live ideas for any seed keyword with intent and the pages to build | yes |
 | `/yozigo:content-demand-finder <website>` | What customers ask AI, and what to write | no |
 | `/yozigo:whats-changed` | What moved this week and whether it is real | yes |
 | `/yozigo:foundations` | Shared rules and the map from a goal to a skill | no |
@@ -101,14 +101,20 @@ report.
 ## Known limits in this version
 
 - New research data has an allowance per account. Keyword ideas for a new
-  seed, the Google lookup of a new website and its backlinks are fetched once
-  and kept. When the account's allowance is used up, the skills say so and
-  answer from the data Yozigo already holds.
+  seed, the Google lookup of a new website, its backlinks, its competitors
+  and Google's results page for a search are fetched once and kept (a
+  results page once a month). When the account's allowance is used up, the
+  skills say so and answer from the data Yozigo already holds.
 - Competitor analysis in AI answers covers competitors you track in Yozigo.
-  Any other website can be looked up on Google only.
-- Site audit scores two pages per run and measures the speed of one. It is
-  not a crawl of the whole site. A site-wide summary exists only for pages
-  already audited in the Yozigo app.
+  For any other website the comparison is the Google side: competitors,
+  keywords and backlinks.
+- The competitor list for a website is built from shared Google results, so
+  it can hold directories and far larger sites. The skill says which rows
+  are which.
+- Site audit crawls up to 50 pages of your own site, the homepage and then
+  the sitemap's order, and measures the speed of one page. A larger site is
+  covered in part, and the report says how many pages were checked. An
+  account can start three crawls a day; a finished crawl is kept for a day.
 - The account itself is created at accounts.yozigo.ai. Everything after that
   is done in the chat. Where the Yozigo server does not offer chat setup yet,
   the setup skill says so and gives the address to finish at.

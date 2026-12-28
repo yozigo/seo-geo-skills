@@ -1,8 +1,9 @@
 ---
 name: content-brief
 description: >
-  Build a content brief from what AI engines search for and cite when they
-  answer one question, so a page can win that question. Use when the person
+  Build a content brief from two sources at once: Google's results page for
+  the topic (who ranks, what people also ask) and what AI engines search for
+  and cite when they answer it, so one page can win both. Use when the person
   asks what to write, wants a brief or an outline for a prompt or keyword,
   wants a blog post that gets them recommended by AI, or asks which page to
   write next.
@@ -99,14 +100,27 @@ narrow the brief to that engine.
      pass `prompt_id` and leave `prompt` out.
    - `get_brand_context view=writer` with `limit=50`
 
-3. **When the brief answers that no tracked prompt is worded like the
-   topic**, do not write a brief from memory. Make one more call,
-   `get_prompts view=list` with `limit=100`, pick the tracked prompts closest
-   in meaning to the topic, show up to five, and ask which to use. If none is
-   close, say so, and offer to add the topic as a tracked question with the
-   `setup` skill. Stop here.
+3. **Then Google's results page, in a second batch of one call:**
+   `research view=serp` with `keyword` set to the primary keyword of the
+   brief (the entry in `totals.keywords` whose `role` is primary). When the
+   brief has no keyword, use the topic itself. Set `country` when the person
+   named one. A results page is fetched once a month for a keyword and
+   country and kept; a new one uses the account's research allowance (see
+   the rule on it below). If it answers `running`, send it again after
+   `retry_after_seconds`.
 
-4. **Read the evidence** in the brief result:
+4. **When the brief answers that no tracked prompt is worded like the
+   topic**, Yozigo has no AI answers for it. Do not write a brief from
+   memory, and do not stop: build the Google half. Second batch, two calls:
+   `research view=serp` with `keyword` set to the topic, and, when the topic
+   is ten words or fewer, `research view=keyword_ideas` with `keyword` set to
+   the topic. Write the deliverable from those and the writer view, leave
+   out every section about AI answers, and say at the top that this brief
+   has the Google side only because the topic is not tracked. Then offer to
+   add the topic as a tracked question with the `setup` skill, so that the
+   AI side can be measured.
+
+5. **Read the evidence from AI answers** in the brief result:
    - the rows are the searches AI engines ran to answer this prompt, with how
      often (`times`). These are what the page has to answer;
    - `totals.pages_ai_cites`: the pages AI cites today, with the number of
@@ -121,27 +135,64 @@ narrow the brief to that engine.
      hold product names, crawlers and phrases that are not rival brands.
      Report only the entries that are companies or products.
 
-5. **Read the writer view** for the facts to use: the offer, the audience, the
+6. **Read the evidence from Google** in the results-page result:
+   - the rows are the pages that rank, in order: `google_position`, `title`,
+     `domain`, `url`;
+   - `totals.people_also_ask`: the questions Google shows under the results;
+   - `totals.features`: what else is on the page (an AI Overview, a featured
+     snippet, videos, and so on), by Google's own names;
+   - `totals.ai_overview_cites`: the sites Google's AI Overview cites, when
+     the page as fetched carried them. `totals.ai_overview` true with no
+     such list means the overview is there and its sources were not
+     captured: do not say it cites nobody;
+   - `totals.data_as_of`, `totals.keyword` and `totals.country`: quote them.
+     Results differ by country and by day.
+
+7. **Put the two together.**
+   - **Pages to beat:** a site that is both in the Google rows and in
+     `totals.pages_ai_cites` wins twice. List those first. Match by site,
+     and name the page from each list.
+   - **Format:** read the ranking titles and say what kind of page ranks
+     (a list, a comparison, a guide, a tool page). That is your reading of
+     ten titles; say so.
+   - **Sections:** the searches AI ran and the people-also-ask questions are
+     the two lists of what the page must answer. A question in both comes
+     first.
+
+8. **Read the writer view** for the facts to use: the offer, the audience, the
    pages to link to, competitors, and claims AI gets wrong. Those claims come
    as short labels. Pass them on as things to check before writing; do not
    decide which side of a claim is true.
 
 ## Deliverable
 
-A brief someone can hand to a writer.
+A brief someone can hand to a writer, built from both sources. Mark where
+each part comes from.
 
 - **Target.** The prompt, how often AI names the brand on it, over how many
-  answers and which dates.
+  answers and which dates. The keyword and country of the Google results
+  page, and its date.
+- **Pages to beat.** Sites that rank on Google and are cited by AI, each with
+  its Google position and the number of AI answers citing it. Say when no
+  site is in both.
+- **Who ranks on Google.** The results in order:
+
+  | Position | Page | Site |
+  | --- | --- | --- |
+
+  Then one line on the kind of page that ranks, as your reading of the
+  titles, and one line on what else Google shows on the page.
+- **Who AI cites.** Address and number of answers citing each, then one line
+  with the companies and products AI names in these answers, and the sites
+  Google's AI Overview cites when the result lists them.
 - **Angle.** One sentence on what this page should do. It is your proposal:
-  the results list the cited pages' addresses, not their content. Say so.
-- **What the page must answer.** The searches AI ran, grouped by what they
-  ask.
+  the results list addresses and titles, not the pages' content. Say so.
 - **Outline.** Headings phrased as the questions people ask, each with one
-  line on what it must answer. Put the direct answer first under each heading.
+  line on what it must answer, the direct answer first under each heading.
+  After each heading put its source in brackets: (AI search), (People also
+  ask) or (both). Sections found in both sources come first.
 - **Keywords to use.** Keyword, searches a month, who ranks now, and the
   section that covers it. Say how many loosely matched keywords you left out.
-- **Pages AI cites today.** Address and number of answers citing each, then
-  one line with the companies and products AI names in these answers.
 - **Facts and links.** From the writer view: what to state about the brand,
   which of its pages to link to, and the claims to check first.
 
@@ -159,6 +210,12 @@ the text in `content` and fix what it lists before handing the draft over.
   and build the outline from the pages AI cites.
 - **The brief has no keywords.** Leave the keyword section out and say that
   no stored keyword fits. Do not suggest volumes.
+- **The results page could not be fetched** (the allowance is used up, the
+  server does not know `view=serp`, or it is still running with no call
+  left). Say that the Google half is missing and why, write the brief from
+  the AI evidence, and mark every section as from AI answers only.
+- **The results page is from an earlier month.** The result's date says so.
+  Quote the date; do not call it today's results.
 - **The brand's own page is already cited.** Say which page, and make the
   brief about strengthening that page, not writing a new one.
 
@@ -181,7 +238,7 @@ the text in `content` and fix what it lists before handing the draft over.
 8. **Keep the server's order.** Rows arrive ranked by rule. Choose from the top and explain the choice. Do not re-rank and do not attach a score of your own.
 9. **Write for a marketer who has never seen Yozigo.** Open with the answer in one or two sentences. Then at most one table per section, ten rows unless they asked for more, with column names in plain words ("Searches a month", not `search_volume`) and the unit in the heading. The first time a measure appears, say in a few words what it means and which way is good ("difficulty, 0 to 100, higher is harder to rank for"). After the figures say what they mean for this brand and what to do about it. No field names, tool names or ids in the reply. Results end with a line starting "Shown to the user:", and some carry a note, that ask for a reply of about two sentences because a Yozigo panel shows the rows. In ChatGPT and claude.ai follow it for the rows a panel shows, and still write the parts of the deliverable that no panel shows: the verdict, the reasons, an outline. In a terminal (Claude Code) no panel is drawn: ignore that line and that note, and write the deliverable in full.
 10. **Only the `setup` skill changes the account**, and only after the person has seen the exact list and said yes: a brand, competitors, questions to track, the first check. Every other skill reads. When another skill's plan needs such a change, offer the `setup` skill as the next step.
-11. **New research data has an allowance.** `research view=keyword_ideas`, `view=site_lookup` and `view=backlinks` fetch data Yozigo does not hold yet, once, inside the account's research allowance; data Yozigo already holds costs nothing. Read `totals.allowance.state` in the result. Anything other than `ok` means nothing new was fetched: pass on what the result's note says, call the rows stored data, and do not send that view again in this message. Parts named in `totals.not_loaded` are missing, not zero. Never state the allowance as money.
+11. **New research data has an allowance.** `research view=keyword_ideas`, `view=site_lookup`, `view=backlinks`, `view=competitors` and `view=serp` fetch data Yozigo does not hold yet, once, inside the account's research allowance; data Yozigo already holds costs nothing, and so do `view=site_crawl`, `view=page_speed` and `view=site_issues`. Read `totals.allowance.state` in the result. Anything other than `ok` means nothing new was fetched: pass on what the result's note says, call the rows stored data, and do not send that view again in this message. Parts named in `totals.not_loaded` are missing, not zero. Never state the allowance as money.
 12. **Close with one next step** that you can run here, and run it after a yes. Never close with a menu. A step that names another Yozigo skill runs that skill if it is installed (in Claude Code, `/yozigo:<name>`); if it is not, make the call the result names for that step.
 
 **Connect steps.** No Yozigo account yet: create one at https://accounts.yozigo.ai/signup (an existing account signs in at https://accounts.yozigo.ai/login). Then connect. Claude Code: the Yozigo plugin adds the server; without the plugin, `claude mcp add --transport http yozigo https://mcp.yozigo.ai/mcp`. Either way, run `/mcp` and sign in. ChatGPT and claude.ai: add a custom connector with the address `https://mcp.yozigo.ai/mcp`. Signing in uses the person's own Yozigo account; there is no key to paste. Once connected, the brand, its competitors and its questions are set up here in the chat.
