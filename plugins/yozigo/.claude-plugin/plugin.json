@@ -1,8 +1,8 @@
 {
   "name": "yozigo",
   "displayName": "Yozigo",
-  "description": "Turns Claude into an AI search strategist backed by Yozigo's measurements: how often ChatGPT, Gemini and Google's AI name your brand, who they name instead, which sites they cite, and what to do next.",
-  "version": "0.1.0",
+  "description": "Turns Claude into an SEO and GEO strategist backed by Yozigo's data: keywords, rankings, competitors, backlinks and site problems on Google, and how often ChatGPT, Gemini and Google's AI name your brand, who they name instead and which sites they cite.",
+  "version": "0.2.0",
   "author": {
     "name": "Yozigo AI Labs",
     "url": "https://yozigo.ai"

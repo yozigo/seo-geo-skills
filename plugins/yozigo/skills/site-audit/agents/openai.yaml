@@ -1,6 +1,6 @@
 interface:
-  display_name: "Site Audit for AI"
-  short_description: "Check whether AI engines can read and quote your key pages."
+  display_name: "Site Audit"
+  short_description: "Find what stops Google and AI engines from reading your pages, three pages at a time."
   brand_color: "#1B73E8"
 
 dependencies:

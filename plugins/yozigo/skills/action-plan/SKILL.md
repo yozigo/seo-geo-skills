@@ -1,10 +1,11 @@
 ---
 name: action-plan
 description: >
-  Look at how a brand stands in AI answers and decide the one thing its owner
-  should do next, in plain language, without making them choose. Use when the
-  person does not know where to start, asks how they are doing in ChatGPT or AI
-  search, what is wrong, what to do first, or gives a website with no specific
+  Look at how a brand stands on Google and in AI answers, and decide the one
+  thing its owner should do next, in plain language, without making them
+  choose. Use when the person does not know where to start, asks how they are
+  doing in search, on Google, in ChatGPT or other AI, what is wrong, what to
+  do first, or gives a website with no specific
   question. Also the right entry point for anyone new to Yozigo.
 argument-hint: "<your website or brand>"
 allowed-tools:
@@ -89,30 +90,45 @@ the first thing for them.
 
 ## Steps
 
-1. **One batch of four calls.** Pass the brand on the last three.
+1. **One batch of six calls.** Pass the brand on the last five.
    - `list_my_brands`
    - `get_opportunities view=growth_plan`
    - `get_visibility view=overview`
    - `get_brand_context view=coverage`
+   - `get_seo view=scorecard`
+   - `research view=who_ranks`, without `keywords`: Yozigo picks the searches
+     where the brand is just off the top
 
    The overview can carry a note not to call `get_opportunities` for this
    week's actions. That note is about the action list. The growth plan is a
    different view, and this skill needs it.
 
-2. **Check the data is there.** Only the AI answers feed gates the plan: if
-   the coverage result shows it missing, there is no plan to give yet. Say
-   so, say how to fill it (`how_to_fill`), and stop. Another feed that is
-   missing or stale gets one line under "What I checked", and only when the
-   first lever depends on what it powers (`powers`).
+2. **Check the data is there.** The plan has two sides, Google and AI
+   answers. When one is missing (coverage shows the AI answers feed missing;
+   or the scorecard is empty and who-ranks has no rows), say so in one line
+   with how to fill it (`how_to_fill`), and give the plan from the other
+   side. Stop only when both are missing. A feed that is stale gets one line
+   under "What I checked", and only when the first step depends on it.
 
-3. **Read where they stand** from the overview:
+3. **Read where they stand.** On Google, from the brand's own row in the
+   scorecard: `organic_traffic` (estimated visits a month),
+   `organic_keywords` and `referring_domains`, with the country and the "data
+   as of" date. Null means not loaded, not zero. In AI answers, from the
+   overview:
    - `totals.visibility_pct`, `totals.visibility_change_pts`,
      `totals.responses`, and the window in `applied.window`;
    - `verdict`, an object beside `totals` (not inside it): `status`,
      `you_pct`, `peer_median_pct` and `peers`, the number of tracked
      competitors the median is taken over.
 
-4. **Take the first row of the growth plan.** The server ranked the levers by
+4. **Find the Google step.** The first who-ranks row whose `standing` is
+   `near miss` (positions 4 to 20) and that is about what the brand sells or
+   compares it with a competitor. It has `your_position`, `your_page`,
+   `search_volume`, and who is on page one. The step is to improve that page.
+   When `totals.status` is `running`, send that one call again after
+   `retry_after_seconds`.
+
+5. **Find the AI step: take the first row of the growth plan.** The server ranked the levers by
    expected impact. The row's `evidence` is the reason. Its `next_tool` and
    `next_args` are the first step.
 
@@ -121,7 +137,7 @@ the first thing for them.
    `guide`: when it names a lever that is missing from the rows, lead with
    that one, and say the plan came back partial.
 
-5. **Name that first step in plain words.** For a lever not in this table,
+6. **Name the AI step in plain words.** For a lever not in this table,
    follow the row's `next_tool` and `next_args` as given.
 
    | `lever` | What it means | First step |
@@ -142,23 +158,36 @@ the first thing for them.
      there, take the action from its first row. When it is not, use the
      lever's `next_args.opportunity_id`.
 
-6. **Offer to run it now**, and run it after a yes.
+7. **Choose which comes first**, by this rule, and tell the person why:
+   - There is a Google step: it comes first. The page exists and Google
+     already ranks it, so it is one edit and not a new project. The AI step
+     comes second.
+   - There is none: the AI step comes first, and you say that no search is
+     within reach on Google yet.
+   - Both are about the same subject: join them into one step and say that it
+     serves both.
+
+8. **Offer to run it now**, and run it after a yes. For a Google step that is
+   the `content-brief` skill on that search.
 
 ## Deliverable
 
 Short. A page, not a report.
 
-- **Where you stand.** Two or three sentences: how often AI answers name the
-  brand, over how many answers and which dates, and how that compares with the
-  competitor median. One or two figures, each with its period.
-- **The one thing holding you back.** The first lever and its evidence, in
-  plain words.
-- **Do this first.** What it is, why it comes before the others for this
-  brand, and the effort the row states (`effort`).
-- **Then these two.** The second and third rows, one line each, marked as
-  later.
-- **What I checked.** One line naming the four results, so the person can see
-  the figures are theirs.
+- **Where you stand.** Two lines. **On Google:** visits a month and searches
+  the site ranks for, with country and date. **In AI answers:** how often the
+  brand is named, over how many answers and which dates, and how that compares
+  with the competitor median.
+- **The one thing holding you back.** One sentence that explains both lines
+  when one cause fits, otherwise the cause behind the first step.
+- **Do this first.** What it is, the page or questions it touches, the
+  evidence, and why it comes first by the rule in step 7. State the effort
+  when the row gives it (`effort`).
+- **Then these two.** The step from the other side, then the next row of the
+  growth plan or the next near miss, one line each, marked as later. Say for
+  each whether it helps Google, AI answers or both.
+- **What I checked.** One line naming the results, so the person can see the
+  figures are theirs.
 
 Close by offering to run the first step.
 
@@ -166,6 +195,8 @@ Close by offering to run the first step.
 
 - Do not list every lever with equal weight. The person asked what to do
   first.
+- Do not promise a position on Google, or say that a page ranking higher will
+  be named by AI.
 - Do not turn `size` into a forecast. It counts prompts, actions or sites. It
   is not a traffic or revenue estimate.
 - Do not recommend a step the results do not support.
@@ -173,7 +204,10 @@ Close by offering to run the first step.
 ## When something fails
 
 - **`get_opportunities` returns no rows.** Read its `empty_reason`. With no
-  levers, lead with the overview and offer the `ai-visibility` skill.
+  levers, give the Google step, and offer the `ai-visibility` skill for the
+  AI side.
+- **The who-ranks check is missing or its allowance state is not `ok`.** Say
+  that near misses were not checked, and lead with the AI step.
 - **`verdict` is absent.** Do not compare, and do not give a reason for its
   absence: the results do not state one.
 - **A result is marked low sample.** Call the figure an early signal.

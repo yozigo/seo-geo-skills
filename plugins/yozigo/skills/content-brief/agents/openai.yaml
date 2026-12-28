@@ -1,6 +1,6 @@
 interface:
   display_name: "Content Brief"
-  short_description: "A brief built from what AI searches for and cites on one question."
+  short_description: "A brief built from Google's results page and from what AI searches for and cites."
   brand_color: "#1B73E8"
 
 dependencies:

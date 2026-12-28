@@ -13,12 +13,12 @@ const START = "<!-- shared:start -->";
 const END = "<!-- shared:end -->";
 
 const display = {
-  "action-plan": ["AI Visibility Action Plan", "See where your brand stands in AI answers and the one thing to do next."],
+  "action-plan": ["SEO and GEO Action Plan", "See where your brand stands on Google and in AI answers, and the one thing to do next."],
   "setup": ["Yozigo Setup", "See what your account tracks and what is missing, and add questions to track."],
   "ai-visibility": ["AI Visibility", "See how often ChatGPT, Gemini and Google's AI name your brand, and what they said."],
   "competitor-analysis": ["Competitor Analysis", "Find where a competitor beats you, your near misses on Google, and whether your links are clean."],
-  "content-brief": ["Content Brief", "A brief built from what AI searches for and cites on one question."],
-  "site-audit": ["Site Audit for AI", "Check whether AI engines can read and quote your key pages."],
+  "content-brief": ["Content Brief", "A brief built from Google's results page and from what AI searches for and cites."],
+  "site-audit": ["Site Audit", "Find what stops Google and AI engines from reading your pages, three pages at a time."],
   "keyword-research": ["Keyword Research", "Keywords with volume and difficulty, who ranks today, and the pages to build first."],
   "content-demand-finder": ["Content Demand Finder", "Fifty content ideas from your own website, backed by what your customers ask AI."],
   "whats-changed": ["What Changed", "What moved in your AI visibility, and whether the change is real."],
@@ -162,8 +162,8 @@ for (const name of readdirSync(skillsDir).sort()) {
   }
 }
 
-const agent = readFileSync(join(plugin, "agents", "geo-strategist.md"), "utf8");
-checkCalls(agent.replace(/`track_prompts`/g, ""), "agents/geo-strategist.md");
+const agent = readFileSync(join(plugin, "agents", "seo-geo-strategist.md"), "utf8");
+checkCalls(agent.replace(/`track_prompts`/g, ""), "agents/seo-geo-strategist.md");
 
 const index = [
   "# Yozigo tool index",

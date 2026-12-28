@@ -1,6 +1,6 @@
 interface:
-  display_name: "AI Visibility Action Plan"
-  short_description: "See where your brand stands in AI answers and the one thing to do next."
+  display_name: "SEO and GEO Action Plan"
+  short_description: "See where your brand stands on Google and in AI answers, and the one thing to do next."
   brand_color: "#1B73E8"
 
 dependencies:

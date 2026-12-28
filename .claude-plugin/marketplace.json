@@ -1,6 +1,6 @@
 {
   "name": "yozigo",
-  "description": "Yozigo plugins for Claude Code: measured visibility in AI answers and the skills to act on it.",
+  "description": "SEO and GEO skills by Yozigo: find what to fix and write to be found on Google and named in AI answers.",
   "owner": {
     "name": "Yozigo AI Labs",
     "url": "https://yozigo.ai"
@@ -9,7 +9,7 @@
     {
       "name": "yozigo",
       "source": "./plugins/yozigo",
-      "description": "AI search strategist powered by Yozigo: visibility in AI answers, competitors, cited sources, keywords, content briefs and page audits."
+      "description": "SEO and GEO strategist powered by Yozigo: keywords, rankings, competitors, backlinks, site audits, and visibility in AI answers."
     }
   ]
 }

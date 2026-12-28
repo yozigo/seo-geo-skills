@@ -2,7 +2,7 @@
 
 Written by `node scripts/build.mjs` from `plugins/yozigo/tools.json`. Do not edit by hand.
 
-Tool definitions served by https://mcp.yozigo.ai/mcp, read on 2026-12-27, plus the research tool from the backend branch feature/mcp-research-tools and the chat setup tools from the backend branch feature/super-one-onboarding-mcp.
+Tool definitions of the Yozigo connector, https://mcp.yozigo.ai/mcp. The chat setup tools (`create_brand`, `save_competitors`, `first_scan` and the tools beside them) are not switched on for every account yet.
 
 Tools that read one named thing, and so may follow in a second batch: `get_prompt`, `get_source`, `get_competitor`, `get_opportunity`, `get_content_brief`, `audit`, `generate_fix`, `research`.
 

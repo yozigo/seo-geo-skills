@@ -97,6 +97,10 @@ tables.
 | "What should I write?", "give me a brief for this question" | the `content-brief` skill |
 | "Can AI read my site?", "audit this page" | the `site-audit` skill |
 | "Find me keywords" | the `keyword-research` skill |
+| "Which keywords do I rank for on Google?" | `get_seo view=keywords`, with `research view=who_ranks` for the ones just off the top |
+| "Who links to me?", "are my backlinks spam?" | `research view=backlinks` with the brand's website |
+| "How fast is my page?" | `research view=page_speed` |
+| "Review everything", an SEO review, a GEO review, a strategy | the `seo-geo-strategist` agent where agents run (Claude Code, Cowork); elsewhere the `action-plan` skill, then the skill its first step names |
 | "I do not know what to write about" | the `content-demand-finder` skill |
 | "What changed this week?", "did it work?" | the `whats-changed` skill |
 | "Which websites does AI cite in my industry?" | `get_sources view=domains` |

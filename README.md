@@ -1,9 +1,11 @@
 # SEO and GEO skills by Yozigo
 
 Skills and a Claude Code plugin for [Yozigo](https://yozigo.ai). They let an AI
-assistant read Yozigo's measurements and act on them: how often ChatGPT, Gemini
-and Google's AI name your brand, who they name instead, which websites they
-cite, what to write, and what to fix.
+assistant work on both sides of search with real figures. **SEO:** keywords,
+who ranks, near misses, competitors, backlinks and spam links, site problems,
+page speed. **GEO:** how often ChatGPT, Gemini and Google's AI name your brand,
+who they name instead, and which websites they cite. Then what to write and
+what to fix, for both.
 
 The skills are plain [agent skills](https://agentskills.io): one folder per
 skill with a `SKILL.md`. The same files run in Claude Code, ChatGPT and Codex.
@@ -75,7 +77,7 @@ ChatGPT and claude.ai ask in their own way the first time a tool runs; choose
 
 | Command | What it does | Needs an account |
 | --- | --- | --- |
-| `/yozigo:action-plan <website>` | Start here. Where you stand in AI answers and the one thing to do next | yes |
+| `/yozigo:action-plan <website>` | Start here. Where you stand on Google and in AI answers, and the one thing to do next | yes |
 | `/yozigo:setup <website>` | Shows what your account tracks and what is missing, and adds questions to track after your yes. Adding a brand, competitors and the first check happens in the chat where Yozigo has switched that on, and otherwise at accounts.yozigo.ai | tells you how to create one |
 | `/yozigo:ai-visibility` | Visibility per AI engine, the questions you are missing from, and what AI said | yes |
 | `/yozigo:competitor-analysis [competitor or domain]` | You against tracked competitors in AI answers and on Google, or the competitors of any website with their keywords and backlinks | yes |
@@ -86,8 +88,9 @@ ChatGPT and claude.ai ask in their own way the first time a tool runs; choose
 | `/yozigo:whats-changed` | What moved this week and whether it is real | yes |
 | `/yozigo:foundations` | Shared rules and the map from a goal to a skill | no |
 
-There is also a `geo-strategist` agent in Claude Code for a full review in one
-report.
+There is also a `seo-geo-strategist` agent in Claude Code and Cowork for a full
+SEO and GEO review in one report: ask for "a full SEO and GEO review of
+<website>".
 
 ## What the skills will not do
 
