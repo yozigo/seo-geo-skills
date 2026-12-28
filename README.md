@@ -102,8 +102,9 @@ report.
 
 - New research data has an allowance per account. Keyword ideas for a new
   seed, the Google lookup of a new website, its backlinks, its competitors
-  and Google's results page for a search are fetched once and kept (a
-  results page once a month). When the account's allowance is used up, the
+  and Google's results page for a search are fetched once and kept: the
+  next time anyone asks, Yozigo answers from its own store (a results page
+  is fetched again only after about three months). When the account's allowance is used up, the
   skills say so and answer from the data Yozigo already holds.
 - Competitor analysis in AI answers covers competitors you track in Yozigo.
   For any other website the comparison is the Google side: competitors,

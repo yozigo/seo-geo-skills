@@ -104,9 +104,9 @@ narrow the brief to that engine.
    `research view=serp` with `keyword` set to the primary keyword of the
    brief (the entry in `totals.keywords` whose `role` is primary). When the
    brief has no keyword, use the topic itself. Set `country` when the person
-   named one. A results page is fetched once a month for a keyword and
-   country and kept; a new one uses the account's research allowance (see
-   the rule on it below). If it answers `running`, send it again after
+   named one. A results page is fetched once for a keyword and country and
+   kept, and served from Yozigo's store after that; only a new one uses the
+   account's research allowance (see the rule on it below). If it answers `running`, send it again after
    `retry_after_seconds`.
 
 4. **When the brief answers that no tracked prompt is worded like the
